@@ -18,9 +18,9 @@ import { v4 as uuidv4 } from 'uuid'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import DailyCheckIn from '@/components/DailyCheckIn'
-import CurrencyBalances from '@/components/CurrencyBalances'
 
 import Banner from '@/components/Hero/Banner'
+import BlogImage from '@/components/BlogImage'
 import Discover from '@/components/Discover'
 import Leaderboards from '@/components/Leaderboards'
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
@@ -149,47 +149,36 @@ export default function Home() {
 		;(async () => {
 			const snapshot = await getDocs(collection(db, 'blogs'))
 			const data = snapshot.docs.map((doc) => doc.data()) as IBlog[]
-			if (data.length > 1) setSecondEvent(data[1])
+			setSecondEvent(data.find(blog => blog.slug === 'mo-dang-ky-truoc') ?? data.find(blog => /mở đăng ký/i.test(blog.title)) ?? null)
 		})()
 	}, [])
 
 	return (
 		<div className='grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6'>
 			{/* Left column */}
-			<div className='flex flex-col gap-4 min-w-0'>
+			<div className='flex flex-col gap-8 sm:gap-10 min-w-0'>
 				<h1 className='text-2xl font-semibold text-white'>Trung tâm sự kiện</h1>
 
 				<div className='order-2 md:order-none'><Banner /></div>
 
-				{secondEvent && (
-					<div
-						className='order-3 md:order-none relative h-36 rounded-2xl overflow-hidden bg-cover bg-center cursor-pointer'
-						style={{
-							backgroundImage: `url(${secondEvent.thumbnailURL}?v=${secondEvent.updatedAt || ''})`,
-						}}>
-						<div className='absolute inset-0 bg-gradient-to-t from-black/70 to-transparent' />
-						<div className='absolute bottom-4 left-4 font-bold text-xl text-white'>
-							{secondEvent.title}
-						</div>
-					</div>
-				)}
-
-				{mounted && isLoggedIn && <div className='order-1 md:order-none'><DailyCheckIn key={user!.id} userId={user!.id} /></div>}
+				<div className='order-1 md:order-none flex flex-col xl:flex-row gap-4'>
+					{secondEvent && <Link href={`/blogs/${secondEvent.slug}`} className='relative min-h-56 flex-1 overflow-hidden rounded-2xl'>
+						<BlogImage src={secondEvent.thumbnailURL} alt={secondEvent.title} className='absolute inset-0 h-full w-full object-cover' />
+						<div className='absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent' />
+						<div className='absolute bottom-5 left-5 right-5 font-bold text-xl text-white'>{secondEvent.title}</div>
+					</Link>}
+					{mounted && isLoggedIn && <div className='min-w-0 flex-1'><DailyCheckIn key={user!.id} userId={user!.id} /></div>}
+				</div>
 
 				<div className='order-4 md:order-none'><Discover /></div>
 			</div>
 
 			{/* Right column */}
-			<div className='space-y-4'>
-				{mounted && (isLoggedIn ? <>
-					<div className='flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-semidark p-4 text-sm'>
-						<span>{user?.account?.vip ? `VIP ${user.account.vip.vip_level}` : 'Chưa có VIP'}</span>
-						<CurrencyBalances account={user?.account} className='text-yellow-300' />
-					</div>
-				</> : <JoinCard />)}
+			<aside aria-label='Bảng xếp hạng và nhận tin' className='space-y-6 lg:sticky lg:top-6 lg:self-start lg:max-h-[calc(100dvh-112px)] lg:overflow-y-auto no-scrollbar'>
+				{mounted && !isLoggedIn && <JoinCard />}
 				<Leaderboards />
 				<SubscribeCard />
-			</div>
+			</aside>
 		</div>
 	)
 }

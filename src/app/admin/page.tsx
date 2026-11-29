@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { Database, ShieldAlert, PackageOpen } from 'lucide-react'
 
-import { style } from '@/constants/style'
 import { useAuth } from '@/hooks/useAuth'
 import { runDatabaseMigration } from '@/services/migrationService'
 
@@ -107,7 +106,7 @@ export default function AdminPage() {
 	if (!mounted || !isLoggedIn || !isAdmin) return null
 
 	return (
-		<div className='min-h-screen p-6' style={{ backgroundColor: '#13161b' }}>
+		<div className='space-y-8'>
 			<div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
 				<div>
 					<h1 className='text-2xl font-bold text-white'>Trang Quản Trị</h1>
@@ -133,13 +132,12 @@ export default function AdminPage() {
 					<Link
 						key={item.href}
 						href={item.href}
-						className='group bg-semidark rounded-2xl p-6 flex gap-4 items-start hover:bg-white/5 transition-colors border border-white/5 hover:border-white/10'
+						className='group rounded-2xl p-6 flex gap-4 items-start hover:bg-white/5 transition-colors border border-white/5 hover:border-white/10'
 					>
 						<span className='text-3xl mt-0.5'>{item.icon}</span>
 						<div className='space-y-1'>
 							<p
-								className='font-semibold text-white group-hover:text-transparent group-hover:bg-clip-text transition-all'
-								style={{ backgroundImage: style.backgroundImage }}
+								className='font-semibold text-white group-hover:text-orange-300 transition-colors'
 							>
 								{item.label}
 							</p>

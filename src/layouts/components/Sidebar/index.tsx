@@ -1,13 +1,15 @@
 'use client'
 
+import { memo } from 'react'
+import Image from 'next/image'
+
 import {
-	FaFacebook,
-	FaGear,
-	FaNewspaper,
-	FaShield,
-	FaStar,
-} from 'react-icons/fa6'
-import { MdDashboard } from 'react-icons/md'
+	IconSettings, IconSettingsFilled,
+	IconArticle, IconArticleFilled,
+	IconShield, IconShieldFilled,
+	IconStar, IconStarFilled,
+	IconLayoutDashboard, IconLayoutDashboardFilled,
+} from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
@@ -18,7 +20,8 @@ const publicPages = [
 	{
 		href: '/',
 		label: 'Trung tâm sự kiện',
-		icon: <FaStar size={16} />,
+		icon: <IconStar size={18} stroke={1.75} />,
+		activeIcon: <IconStarFilled size={18} />,
 	},
 ]
 
@@ -26,12 +29,14 @@ const authPages = [
 	{
 		href: '/dashboard',
 		label: 'Dashboard',
-		icon: <MdDashboard size={18} />,
+		icon: <IconLayoutDashboard size={18} stroke={1.75} />,
+		activeIcon: <IconLayoutDashboardFilled size={18} />,
 	},
 	{
 		href: '/settings',
 		label: 'Cài đặt',
-		icon: <FaGear size={16} />,
+		icon: <IconSettings size={18} stroke={1.75} />,
+		activeIcon: <IconSettingsFilled size={18} />,
 	},
 ]
 
@@ -39,12 +44,14 @@ const adminSubPages = [
 	{
 		href: '/admin',
 		label: 'Tổng quan',
-		icon: <FaShield size={14} />,
+		icon: <IconShield size={18} stroke={1.75} />,
+		activeIcon: <IconShieldFilled size={18} />,
 	},
 	{
 		href: '/admin/blogs',
 		label: 'Blogs',
-		icon: <FaNewspaper size={14} />,
+		icon: <IconArticle size={18} stroke={1.75} />,
+		activeIcon: <IconArticleFilled size={18} />,
 	},
 ]
 
@@ -52,7 +59,7 @@ const Sidebar = () => {
 	const { isAdmin, isLoggedIn, mounted } = useAuth()
 
 	return (
-		<div className='shrink-0 hidden md:flex flex-col justify-between py-4 px-2 w-52 h-full bg-dark border-r border-white/5'>
+		<div className='shrink-0 hidden md:flex flex-col justify-between py-4 px-2 w-52 h-full border-r border-white/10 bg-dark'>
 			<div className='flex flex-col gap-1'>
 				{mounted && isAdmin && (
 					<div className='flex flex-col gap-0.5'>
@@ -65,6 +72,7 @@ const Sidebar = () => {
 								href={page.href}
 								label={page.label}
 								icon={page.icon}
+								activeIcon={page.activeIcon}
 								indent
 							/>
 						))}
@@ -93,7 +101,7 @@ const Sidebar = () => {
 							'_blank',
 						)
 					}>
-					<FaFacebook size={15} />
+					<Image src='/facebook.svg' alt='Facebook' width={32} height={32} className='size-8 shrink-0 object-contain' />
 					<span className='text-sm'>Facebook</span>
 				</Button>
 			</div>
@@ -101,4 +109,4 @@ const Sidebar = () => {
 	)
 }
 
-export default Sidebar
+export default memo(Sidebar)

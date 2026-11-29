@@ -1,5 +1,6 @@
 const animation = {
 	fromBot: {
+		viewport: { once: true, amount: 0.15 },
 		initial: {
 			opacity: 0,
 			translateY: 40,
@@ -13,6 +14,7 @@ const animation = {
 		},
 	},
 	fadeIn: {
+		viewport: { once: true, amount: 0.15 },
 		initial: {
 			opacity: 0,
 			scale: 0.5,

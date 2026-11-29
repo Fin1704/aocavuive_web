@@ -24,11 +24,11 @@ const DefaultLayout = ({ children }: { children: ReactNode }) => {
 			<UserActivity />
 			<Header />
 
-			<div className='flex h-[calc(100vh-64px)] bg-darker overflow-hidden'>
+			<div className='flex h-[calc(100dvh-64px)] overflow-hidden'>
 				<Sidebar />
 
-				<div className='relative min-w-0 min-h-0 overflow-x-hidden flex-1 overflow-y-auto'>
-					<main tabIndex={-1} className='px-4 sm:px-6 pt-6 pb-20 text-white'>
+				<div className='no-scrollbar relative min-w-0 min-h-0 overflow-x-hidden flex-1 overflow-y-auto'>
+					<main tabIndex={-1} className='px-4 sm:px-6 pt-6 pb-16 text-white'>
 						<Link href='/dashboard' className='mb-4 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-semidark px-4 py-3 text-sm font-semibold text-orange-300 md:hidden'>
 							<CurrencyIcon currency='so' />
 							Điểm danh nhận Sò
@@ -39,7 +39,10 @@ const DefaultLayout = ({ children }: { children: ReactNode }) => {
 			</div>
 		</>
 	)
-	return pathname === '/' ? <OceanIntro>{content}</OceanIntro> : content
+	return <>
+		<div id='app-shell' className='h-dvh overflow-hidden bg-darker'>{content}</div>
+		{pathname === '/' && <OceanIntro contentId='app-shell'>{null}</OceanIntro>}
+	</>
 }
 
 export default DefaultLayout

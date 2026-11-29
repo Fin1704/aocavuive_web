@@ -1,0 +1,15 @@
+.account-settings .settings-heading {
+ padding:24px 28px; border-radius:20px;
+ background:linear-gradient(90deg,#092d3fe8,#092d3f88),url('/ocean-intro/reef-landscape-clear.webp') center 35%/cover;
+}
+.account-settings .settings-heading p { color:#afc7d0; }
+.account-settings .settings-profile {
+ background:linear-gradient(145deg,#143748,#102733);
+}
+.account-settings .settings-surface { background:#112530; }
+.account-settings .text-gray-500,.account-settings .text-gray-600 { color:#91a7b3; }
+.account-settings .text-gray-400 { color:#b0c2cc; }
+.account-settings button:focus-visible { outline:2px solid #67d5de; outline-offset:4px; }
+@media(max-width:640px) {
+ .account-settings .settings-heading { padding:20px; }
+}

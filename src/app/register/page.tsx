@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import AuthOcean from '@/components/AuthOcean'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -79,13 +80,9 @@ export default function RegisterPage() {
 	}
 
 	return (
-		<div
-			className='min-h-screen w-screen flex items-center justify-center px-6 py-10 overflow-hidden'
-			style={{
-				background:
-					'linear-gradient(160deg, #041830 0%, #0b2b4f 30%, #0a4b75 60%, #0b6e9c 100%)',
-			}}>
-			<div className='relative w-full max-w-md space-y-5 rounded-2xl border border-white/10 bg-[#12151b]/90 p-8 shadow-2xl backdrop-blur-sm'>
+		<div className='relative isolate min-h-screen w-full flex items-center justify-center px-4 py-10 sm:px-6'>
+			<AuthOcean />
+			<div className='relative w-full max-w-md space-y-5 auth-ocean-card rounded-2xl p-6 sm:p-8'>
 				<div className='flex justify-center'>
 					<Link href='/'>
 						<Image

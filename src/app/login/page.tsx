@@ -2,11 +2,12 @@
 
 import { useState } from 'react'
 
+import AuthOcean from '@/components/AuthOcean'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
-import { FaEye, FaEyeSlash, FaFacebookF, FaGoogle, FaUser } from 'react-icons/fa6'
+import { FaEye, FaEyeSlash, FaUser } from 'react-icons/fa6'
 import { z } from 'zod'
 
 import {
@@ -19,7 +20,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { style } from '@/constants/style'
 import { login } from '@/services/authService'
-import { AUTH_USER_KEY } from '@/hooks/useAuth'
+import { AUTH_USER_KEY, AUTH_UPDATED_EVENT } from '@/hooks/useAuth'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 
@@ -49,6 +50,7 @@ export default function LoginPage() {
 			localStorage.setItem('access_token', result.access_token)
 			localStorage.setItem('refresh_token', result.refresh_token)
 			localStorage.setItem(AUTH_USER_KEY, JSON.stringify(result.user))
+			window.dispatchEvent(new Event(AUTH_UPDATED_EVENT))
 			toast.success('Đăng nhập thành công!')
 			router.push('/')
 		} catch (error) {
@@ -68,13 +70,9 @@ export default function LoginPage() {
 	}
 
 	return (
-		<div
-			className='min-h-screen w-screen flex items-center justify-center px-6 py-10 overflow-hidden'
-			style={{
-				background:
-					'linear-gradient(160deg, #041830 0%, #0b2b4f 30%, #0a4b75 60%, #0b6e9c 100%)',
-			}}>
-			<div className='relative w-full max-w-md space-y-6 rounded-2xl border border-white/10 bg-[#12151b]/90 p-8 shadow-2xl backdrop-blur-sm'>
+		<div className='relative isolate min-h-screen w-full flex items-center justify-center px-4 py-10 sm:px-6'>
+			<AuthOcean />
+			<div className='relative w-full max-w-md space-y-6 auth-ocean-card rounded-2xl p-6 sm:p-8'>
 				{/* Logo */}
 				<div className='flex justify-center'>
 					<Link href='/'>
@@ -171,28 +169,6 @@ export default function LoginPage() {
 								{isLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
 							</button>
 
-							{/* Divider */}
-							<div className='flex items-center gap-3 py-1'>
-								<div className='flex-1 h-px bg-gray-700' />
-								<span className='text-gray-500 text-sm shrink-0'>Hoặc đăng nhập bằng</span>
-								<div className='flex-1 h-px bg-gray-700' />
-							</div>
-
-							{/* Social login */}
-							<div className='flex justify-center gap-4'>
-								<button
-									type='button'
-									onClick={() => toast.info('Đang phát triển!')}
-									className='w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white hover:bg-blue-700 transition-colors'>
-									<FaFacebookF size={18} />
-								</button>
-								<button
-									type='button'
-									onClick={() => toast.info('Đang phát triển!')}
-									className='w-12 h-12 rounded-full bg-white flex items-center justify-center hover:bg-gray-100 transition-colors'>
-									<FaGoogle size={18} className='text-red-500' />
-								</button>
-							</div>
 						</form>
 					</Form>
 

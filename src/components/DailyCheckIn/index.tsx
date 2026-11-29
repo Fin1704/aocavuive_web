@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check, Flame, RotateCw } from 'lucide-react'
+import { Check, Flame, RotateCw, Trophy } from 'lucide-react'
 import CurrencyIcon from '../CurrencyIcon'
 import { CheckInStatus, claimCheckIn, getCheckIn } from '@/services/checkInService'
 import './daily-check-in.css'
@@ -104,7 +104,7 @@ export default function DailyCheckIn({ userId }: { userId: string }) {
 		<div className='check-in-footer'>
 			<div className='check-in-summary'>
 				<span className='check-in-combo'><Flame size={15} aria-hidden='true' /> {data ? data.streak : '—'} ngày</span>
-				{data && <span className='check-in-record'>Kỷ lục {data.best_streak} ngày</span>}
+				{data && <span className='check-in-record'><Trophy size={15} aria-hidden='true' /> Kỷ lục {data.best_streak} ngày</span>}
 			</div>
 			{!data ? <button className='check-in-claim' disabled={busy} onClick={() => void load()}><RotateCw size={17} aria-hidden='true' /> {busy ? 'Đang tải...' : 'Thử lại'}</button> : <button className='check-in-claim' disabled={busy || data.checked_in_today} onClick={claim}>
 				{data.checked_in_today && <Check size={18} aria-hidden='true' />}

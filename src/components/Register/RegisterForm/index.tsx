@@ -114,6 +114,7 @@ const RegisterForm = () => {
 					translateX: 20,
 					opacity: 0,
 				}}
+				viewport={{ once: true, amount: 0.15 }}
 				whileInView={{
 					translateX: 0,
 					opacity: 1,

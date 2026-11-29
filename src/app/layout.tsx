@@ -1,16 +1,18 @@
 import './globals.css'
 
 import { Metadata } from 'next'
-import { Roboto } from 'next/font/google'
-import { Toaster } from 'sonner'
+import localFont from 'next/font/local'
+import { Toaster } from '@/components/ui/sonner'
 
 import DefaultLayout from '@/layouts/Default'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
-const roboto = Roboto({
-	weight: ['300', '400', '500', '600', '700', '900'],
-	subsets: ['latin'],
+const geist = localFont({
+	src: './fonts/Geist-Variable.woff2',
+	weight: '100 900',
+	variable: '--font-geist-sans',
+	display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -26,7 +28,7 @@ export default async function RootLayout({
 }) {
 	return (
 		<html lang='vi'>
-			<body className={`${roboto.className} antialiased`} suppressHydrationWarning>
+			<body className={`${geist.className} ${geist.variable} antialiased`} suppressHydrationWarning>
 				<DefaultLayout>{children}</DefaultLayout>
 				<Toaster />
 				<Analytics />

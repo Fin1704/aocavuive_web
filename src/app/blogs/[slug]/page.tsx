@@ -3,7 +3,7 @@
 import 'github-markdown-css'
 
 import { collection, getDocs, query, where } from 'firebase/firestore'
-import moment from 'moment'
+import { blogDate } from '@/utils/blogDate'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
@@ -51,8 +51,8 @@ const BlogDetail = () => {
 
 				<div className='flex items-center gap-3'>
 					<div>
-						Updated at:{' '}
-						{moment(blog?.updatedAt).format('HH:mm DD:MM:YYYY')}
+						Cập nhật:{' '}
+						{blogDate(blog?.updatedAt)?.toLocaleString('vi-VN') ?? 'Chưa có ngày cập nhật'}
 					</div>
 					<div>-</div>
 					<div>{calcMinRead(blog?.content as string)}</div>

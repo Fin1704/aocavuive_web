@@ -14,7 +14,7 @@ const Discover = () => {
 	useEffect(() => {
 		;(async () => {
 			const snapshot = await getDocs(collection(db, 'blogs'))
-			const data = snapshot.docs.map((doc) => doc.data()) as IBlog[]
+			const data = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })) as IBlog[]
 
 			setBlogs(data)
 		})()

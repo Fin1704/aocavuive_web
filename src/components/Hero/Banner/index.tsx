@@ -1,118 +1,63 @@
 'use client'
 
-import clsx from 'clsx'
 import { collection, getDocs } from 'firebase/firestore'
-import { useRouter } from 'next/navigation'
-import { motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-
+import Link from 'next/link'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import BlogImage from '@/components/BlogImage'
 import { Skeleton } from '@/components/ui/skeleton'
 import { db } from '@/config/firebase'
-import { animation } from '@/constants/animation'
 import { style } from '@/constants/style'
-import { IBlock } from '@/interfaces/block'
-
-import { Button } from '../../ui/button'
 import { IBlog } from '@/interfaces/blog'
 
-const Banner = () => {
-	const router = useRouter()
+export default function Banner() {
 	const [banners, setBanners] = useState<IBlog[]>([])
 	const [loading, setLoading] = useState(true)
 	const [activeIndex, setActiveIndex] = useState(0)
-	const timerRef = useRef<NodeJS.Timeout>(null)
-
-	const handleNext = () => {
-		setActiveIndex((prev) => {
-			if (prev >= banners.length - 1) {
-				return 0
-			}
-
-			return prev + 1
-		})
-	}
+	const [paused, setPaused] = useState(false)
+	const reducedMotion = useReducedMotion()
 
 	useEffect(() => {
-		timerRef.current = setInterval(() => handleNext(), 5000)
-
-		return () => {
-			if (timerRef.current) {
-				clearTimeout(timerRef.current)
-			}
-		}
+		let active = true
+		getDocs(collection(db, 'blogs')).then(snapshot => {
+			if (active) setBanners(snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }) as IBlog))
+		}).catch(() => {}).finally(() => { if (active) setLoading(false) })
+		return () => { active = false }
 	}, [])
 
 	useEffect(() => {
-		; (async () => {
-			const snapshot = await getDocs(collection(db, 'blogs'))
-			const data = snapshot.docs.map((doc) => doc.data())
-			setBanners(data as IBlog[])
-			setLoading(false)
-		})()
-	}, [])
+		if (banners.length < 2 || paused || reducedMotion) return
+		const timer = setInterval(() => {
+			if (!document.hidden) setActiveIndex(index => (index + 1) % banners.length)
+		}, 6500)
+		return () => clearInterval(timer)
+	}, [banners.length, paused, reducedMotion, activeIndex])
 
-	if (loading) return <Skeleton className='h-84' />
+	if (loading) return <Skeleton className='h-84 rounded-2xl' />
+	if (!banners.length) return null
+	const current = banners[activeIndex]
 
-	return (
-		<motion.div
-			{...animation.fromBot}
-			className='h-84 rounded-2xl relative overflow-hidden'>
-			{/* animation bg */}
-			{banners.map(
-				(banner, i) =>
-					i === activeIndex && (
-						<motion.div
-							key={banner.id}
-							initial={{ opacity: 0, translateX: '-100%' }}
-							animate={{ opacity: 1, translateX: 0 }}
-							className='absolute inset-0 bg-cover bg-bottom-right md:bg-center bg-no-repeat'
-							style={{
-							backgroundImage: `url(${banner.thumbnailURL}?v=${banner.updatedAt || new Date().getTime()})`,
-							}}></motion.div>
-					),
-			)}
-
-			{/* overlay */}
-			<div className='absolute top-0 left-0 h-full w-full bg-[rgba(0,0,0,.2)]'></div>
-
-			<div className='absolute bottom-4 left-4 space-y-4 max-w-xl'>
-				<div className='text-3xl font-bold'>
-					{banners[activeIndex].title}
-				</div>
-
-				<div className='text-xs font-medium'>
-					{banners[activeIndex].description}
-				</div>
-
-				<div className='flex items-center gap-3'>
-					<Button
-					onClick={() => router.push(`/blogs/${banners[activeIndex].slug}`)}
-						style={{
-							backgroundImage: style.backgroundImage,
-						}}>
-						Xem ngay
-						</Button>
-
-					{/* <Button>Learn more</Button> */}
-				</div>
-			</div>
-
-			<div className='absolute bottom-4 right-4 hidden md:flex items-center gap-4'>
-				{banners.map((banner, i) => (
-					<div
-						key={banner.id}
-						className={clsx(
-							'w-32 h-16 rounded-2xl bg-cover bg-center bg-no-repeat cursor-pointer transition-all border-2 border-transparent',
-							i === activeIndex && 'border-white',
-						)}
-						onClick={() => setActiveIndex(i)}
-						style={{
-							backgroundImage: `url(${banner.thumbnailURL}?v=${banner.updatedAt || new Date().getTime()})`,
-						}}></div>
-				))}
-			</div>
-		</motion.div>
-	)
+	return <section aria-label='Tin nổi bật' aria-roledescription='trình chiếu' className='relative isolate h-84 overflow-hidden rounded-2xl bg-dark'
+		onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+		onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false) }}>
+		{banners.map((banner, i) => <motion.div key={banner.id} className='absolute inset-0' initial={false}
+			animate={{ opacity: i === activeIndex ? 1 : 0 }} transition={{ duration: reducedMotion ? 0 : .7, ease: 'easeInOut' }} aria-hidden='true'>
+			<BlogImage src={banner.thumbnailURL} alt='' eager className='h-full w-full object-cover' />
+		</motion.div>)}
+		<div className='absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/10' />
+		<div className='absolute inset-x-5 bottom-16 space-y-3 sm:inset-x-7 sm:bottom-20'>
+			<h2 className='max-w-2xl text-xl font-bold leading-tight sm:text-3xl line-clamp-3'>{current.title}</h2>
+			<p className='max-w-xl text-sm text-white/80 line-clamp-2'>{current.description}</p>
+			<Link href={`/blogs/${current.slug}`} className='inline-flex rounded-lg px-4 py-2 text-sm font-semibold text-white' style={{ backgroundImage: style.backgroundImage }}>Xem ngay</Link>
+		</div>
+		{banners.length > 1 && <div className='absolute bottom-3 right-5 z-10 flex gap-2 sm:right-7'>
+			<button type='button' aria-label='Banner trước' onClick={() => setActiveIndex(index => (index - 1 + banners.length) % banners.length)} className='grid size-10 place-items-center rounded-full border border-white/30 bg-black/40 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300'><ChevronLeft size={22} /></button>
+			<button type='button' aria-label='Banner tiếp theo' onClick={() => setActiveIndex(index => (index + 1) % banners.length)} className='grid size-10 place-items-center rounded-full border border-white/30 bg-black/40 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300'><ChevronRight size={22} /></button>
+		</div>}
+		<div className='absolute inset-x-5 bottom-4 flex min-h-8 items-center gap-2 pr-24 sm:inset-x-7'>
+			{banners.map((banner, i) => <button key={banner.id} type='button' aria-label={`Xem banner: ${banner.title}`} aria-pressed={i === activeIndex}
+				onClick={() => setActiveIndex(i)} className={`h-2.5 rounded-full transition-[width,background-color] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300 ${i === activeIndex ? 'w-8 bg-orange-400' : 'w-2.5 bg-white/45 hover:bg-white/75'}`} />)}
+		</div>
+	</section>
 }
-
-export default Banner

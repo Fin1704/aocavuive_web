@@ -12,6 +12,7 @@ const ChPlay = ({ onClick }: ChPlayProps) => {
 	return (
 		<motion.div
 			initial={{ opacity: 0, translateX: 40 }}
+			viewport={{ once: true, amount: 0.15 }}
 			whileInView={{
 				opacity: 1,
 				translateX: 0,

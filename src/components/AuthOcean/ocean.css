@@ -1,0 +1,78 @@
+.auth-ocean-card {
+	background: linear-gradient(155deg, #183d55, #102b40 65%);
+	box-shadow:
+		0 28px 70px -12px rgb(0 12 30 / 75%),
+		0 8px 24px rgb(0 18 35 / 30%),
+		inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+.auth-ocean {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	background: #064b69;
+}
+
+.auth-ocean__reef, .auth-ocean__shade {
+	position: absolute;
+	inset: 0;
+}
+
+.auth-ocean__reef {
+	background: url('/ocean-intro/reef-landscape-clear.webp') center / cover no-repeat;
+}
+
+.auth-ocean__shade {
+	background: linear-gradient(180deg, rgb(2 36 61 / 12%), rgb(2 26 47 / 35%));
+}
+
+.auth-ocean__fish {
+	position: absolute;
+	width: clamp(65px, 9vw, 140px);
+	color: #ffc76e;
+	filter: drop-shadow(0 5px 8px rgb(0 35 60 / 18%));
+	animation: auth-fish-drift 12s ease-in-out infinite alternate;
+}
+
+.auth-ocean__fish--0 { left: 9%; top: 25%; }
+.auth-ocean__fish--1 { right: 8%; top: 59%; color: #76deee; scale: -1 1; animation-delay: -4s; }
+.auth-ocean__fish--2 { left: 19%; top: 68%; width: 70px; color: #ffab85; animation-delay: -8s; }
+.auth-ocean__fish--3 { right: 18%; top: 19%; width: 65px; color: #a7e6ed; scale: -1 1; animation-delay: -2s; }
+.auth-ocean__fish--4 { left: 5%; top: 48%; width: 45px; color: #a7e6ed; animation-delay: -6s; }
+.auth-ocean__fish--5 { right: 5%; top: 38%; width: 50px; color: #ffc76e; scale: -1 1; animation-delay: -10s; }
+
+.auth-ocean__bubble {
+	position: absolute;
+	top: 110%;
+	width: var(--size);
+	height: var(--size);
+	border: 1px solid rgb(210 250 255 / 50%);
+	border-radius: 50%;
+	background: radial-gradient(circle at 30% 25%, rgb(255 255 255 / 50%), transparent 45%);
+	box-shadow: inset 0 -2px 4px rgb(197 246 255 / 15%);
+	animation: auth-bubble-rise var(--duration) linear var(--delay) infinite;
+}
+
+@keyframes auth-fish-drift {
+	from { transform: translate(-18px, 0) rotate(-3deg); }
+	to { transform: translate(28px, -18px) rotate(3deg); }
+}
+
+@keyframes auth-bubble-rise {
+	from { transform: translate(0, 0); opacity: 0; }
+	10%, 80% { opacity: .7; }
+	to { transform: translate(30px, -125vh); opacity: 0; }
+}
+
+@media (max-width: 640px) {
+	.auth-ocean__reef { background-image: url('/ocean-intro/reef-portrait-clear.webp'); }
+	.auth-ocean__fish--0 { left: -15px; top: 12%; }
+	.auth-ocean__fish--1 { right: -15px; top: 80%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.auth-ocean__fish, .auth-ocean__bubble { animation: none; }
+	.auth-ocean__bubble { top: calc(10% + var(--size) * 2); }
+}

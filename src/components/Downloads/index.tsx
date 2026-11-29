@@ -20,6 +20,7 @@ const Downloads = () => {
 				<motion.div
 					onClick={showIsDevelopment}
 					initial={{ opacity: 0, scale: 0 }}
+					viewport={{ once: true, amount: 0.15 }}
 					whileInView={{ opacity: 1, scale: 1 }}
 					transition={{ duration: 0.3 }}
 					whileHover={{ scale: 1.05 }}

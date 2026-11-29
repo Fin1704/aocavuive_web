@@ -9,8 +9,9 @@ import UserAvatar from '@/components/UserAvatar'
 import CurrencyBalances from '@/components/CurrencyBalances'
 
 import { style } from '@/constants/style'
-import { useAuth, AUTH_USER_KEY } from '@/hooks/useAuth'
+import { useAuth, AUTH_USER_KEY, AUTH_UPDATED_EVENT } from '@/hooks/useAuth'
 import { setOwnUsername } from '@/services/authService'
+import './settings.css'
 
 type Tab = 'account' | 'security'
 
@@ -48,12 +49,11 @@ export default function SettingsPage() {
 		setSavingUsername(true)
 		try {
 			const updated = await setOwnUsername(usernameInput.trim())
-			// Cập nhật localStorage để useAuth lấy data mới
+			// Đồng bộ hồ sơ cho các component đang hiển thị.
 			localStorage.setItem(AUTH_USER_KEY, JSON.stringify(updated))
 			toast.success('Đặt username thành công!')
 			setUsernameInput('')
-			// Reload để useAuth re-mount với data mới
-			window.location.reload()
+			window.dispatchEvent(new Event(AUTH_UPDATED_EVENT))
 		} catch (err: unknown) {
 			toast.error(err instanceof Error ? err.message : 'Lỗi đặt username')
 		} finally {
@@ -67,19 +67,22 @@ export default function SettingsPage() {
 	]
 
 	return (
-		<div className='max-w-xl mx-auto space-y-5'>
+		<div className='account-settings mx-auto max-w-[1440px] space-y-8'>
 			{/* Header */}
-			<div>
+			<div className='settings-heading'>
 				<h1 className='text-2xl font-bold text-white'>Cài đặt</h1>
 				<p className='text-sm text-gray-500 mt-0.5'>Quản lý tài khoản và bảo mật của bạn</p>
 			</div>
 
+			<div className='grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10'>
+			<aside className='min-w-0 space-y-6' aria-label='Hồ sơ của bạn'>
 			{/* Avatar card */}
-			<div className='bg-semidark rounded-2xl p-6 flex items-center gap-5'>
+			<div className='settings-profile rounded-2xl p-6 flex flex-wrap items-center gap-5'>
 				<div className='relative shrink-0'>
 					<UserAvatar src={user!.avatar_url} name={user!.username ?? user!.email} size={80} className='text-2xl ring-2 ring-white/10' />
 					<button
 						onClick={() => fileInputRef.current?.click()}
+						aria-label='Đổi ảnh đại diện'
 						className='absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#1e2128] border border-white/15 flex items-center justify-center hover:bg-white/10 transition-colors shadow-lg'>
 						<FaCamera size={12} className='text-gray-300' />
 					</button>
@@ -91,13 +94,13 @@ export default function SettingsPage() {
 						onChange={() => toast.info('Coming soon!')}
 					/>
 				</div>
-				<div className='min-w-0'>
+				<div className='min-w-0 flex-1 basis-36'>
 					{user!.username ? (
-						<p className='font-bold text-white text-lg'>@{user!.username}</p>
+						<p className='break-all font-bold text-white text-lg'>@{user!.username}</p>
 					) : (
 						<p className='text-gray-500 text-sm italic'>Chưa có username</p>
 					)}
-					<p className='text-sm text-gray-400 truncate mt-0.5'>{user!.email}</p>
+					<p className='text-sm text-gray-400 break-all mt-0.5'>{user!.email}</p>
 					<p className='text-xs text-gray-600 mt-0.5'>Tham gia {joinDate}</p>
 					{user!.roles && user!.roles.length > 0 && (
 						<div className='flex flex-wrap gap-1.5 mt-2'>
@@ -113,21 +116,24 @@ export default function SettingsPage() {
 				</div>
 			</div>
 
-			<section className='rounded-2xl bg-semidark p-5 space-y-3' aria-label='Thông tin tiền tệ'>
+			<section className='settings-surface rounded-2xl p-6 space-y-4' aria-label='Thông tin tiền tệ'>
 				<h2 className='font-semibold'>Số dư của bạn</h2>
 				<CurrencyBalances account={user!.account} className='text-sm text-white' />
 			</section>
 
+			</aside>
+			<section className='min-w-0 space-y-6' aria-label='Cài đặt tài khoản'>
 			{/* Tabs */}
-			<div className='flex gap-1 bg-semidark rounded-xl p-1'>
+			<div className='flex gap-6 border-b border-white/10'>
 				{TABS.map((t) => (
 					<button
 						key={t.id}
 						onClick={() => setTab(t.id)}
-						className={`flex-1 flex items-center justify-center gap-2 h-9 rounded-lg text-sm font-medium transition-all ${
+						aria-pressed={tab === t.id}
+						className={`flex items-center justify-center gap-2 min-h-12 px-2 border-b-2 text-sm font-medium transition-colors ${
 							tab === t.id
-								? 'bg-[#13161b] text-white shadow-sm'
-								: 'text-gray-500 hover:text-gray-300'
+								? 'border-cyan-300 text-cyan-100'
+								: 'border-transparent text-gray-400 hover:text-white'
 						}`}>
 						{t.icon}
 						{t.label}
@@ -139,15 +145,15 @@ export default function SettingsPage() {
 			{tab === 'account' && (
 				<div className='space-y-3'>
 					{/* Info rows */}
-					<div className='bg-semidark rounded-2xl overflow-hidden'>
+					<div className='settings-surface rounded-2xl overflow-hidden'>
 						<InfoRow label='Email' value={user!.email} />
 						<InfoRow label='Ngày tham gia' value={joinDate} />
 						<InfoRow label='User ID' value={user!.id} mono />
 					</div>
 
 					{/* Username section */}
-					<div className='bg-semidark rounded-2xl p-5 space-y-4'>
-						<div className='flex items-center gap-3'>
+					<div className='settings-surface rounded-2xl p-6 space-y-4'>
+						<div className='flex flex-wrap items-center gap-3'>
 							<div className='w-8 h-8 rounded-lg bg-white/8 flex items-center justify-center shrink-0'>
 								<FaAt size={13} className='text-orange-400' />
 							</div>
@@ -162,7 +168,7 @@ export default function SettingsPage() {
 							{hasUsername && (
 								<div className='ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/8'>
 									<FaLock size={10} className='text-gray-500' />
-									<span className='text-xs text-gray-400 font-mono'>@{user!.username}</span>
+									<span className='break-all text-xs text-gray-400 font-mono'>@{user!.username}</span>
 								</div>
 							)}
 						</div>
@@ -202,7 +208,7 @@ export default function SettingsPage() {
 
 			{/* Tab: Bảo mật */}
 			{tab === 'security' && (
-				<div className='bg-semidark rounded-2xl overflow-hidden'>
+				<div className='settings-surface rounded-2xl overflow-hidden'>
 					<button
 						onClick={() => toast.info('Coming soon!')}
 						className='w-full flex items-center justify-between px-5 py-4 hover:bg-white/5 transition-colors border-b border-white/5 group'>
@@ -239,15 +245,17 @@ export default function SettingsPage() {
 					</div>
 				</div>
 			)}
+			</section>
+			</div>
 		</div>
 	)
 }
 
 function InfoRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
 	return (
-		<div className='flex items-center justify-between px-5 py-3.5 border-b border-white/5 last:border-0'>
-			<span className='text-sm text-gray-400'>{label}</span>
-			<span className={`text-sm text-white max-w-[60%] truncate text-right ${mono ? 'font-mono text-xs text-gray-300' : ''}`}>
+		<div className='flex flex-col gap-2 px-6 py-5 border-b border-white/5 last:border-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6'>
+			<span className='shrink-0 text-sm text-gray-400'>{label}</span>
+			<span className={`min-w-0 break-all text-sm text-white sm:max-w-[70%] sm:text-right ${mono ? 'font-mono text-xs text-gray-300' : ''}`}>
 				{value}
 			</span>
 		</div>

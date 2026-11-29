@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 import { AuthUser, getMe, refreshTokens } from '@/services/authService'
 
 export const AUTH_USER_KEY = 'auth_user'
+export const AUTH_UPDATED_EVENT = 'aocavuive:auth-updated'
 
 const clearStorage = () => {
 	localStorage.removeItem('access_token')
@@ -13,8 +15,27 @@ const clearStorage = () => {
 }
 
 export const useAuth = () => {
+	const router = useRouter()
 	const [user, setUser] = useState<AuthUser | null>(null)
 	const [mounted, setMounted] = useState(false)
+
+	useEffect(() => {
+		const syncUser = () => {
+			try {
+				const raw = localStorage.getItem(AUTH_USER_KEY)
+				setUser(localStorage.getItem('access_token') && raw ? JSON.parse(raw) : null)
+			} catch { setUser(null) }
+		}
+		const onStorage = (event: StorageEvent) => {
+			if (event.key === AUTH_USER_KEY || event.key === 'access_token' || event.key === null) syncUser()
+		}
+		window.addEventListener(AUTH_UPDATED_EVENT, syncUser)
+		window.addEventListener('storage', onStorage)
+		return () => {
+			window.removeEventListener(AUTH_UPDATED_EVENT, syncUser)
+			window.removeEventListener('storage', onStorage)
+		}
+	}, [])
 
 	useEffect(() => {
 		let active = true
@@ -98,7 +119,8 @@ export const useAuth = () => {
 	const logout = () => {
 		clearStorage()
 		setUser(null)
-		window.location.href = '/'
+		window.dispatchEvent(new Event(AUTH_UPDATED_EVENT))
+		router.push('/')
 	}
 
 	const isAdmin = user?.roles?.some((r) => r.slug === 'admin') ?? false

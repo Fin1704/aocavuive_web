@@ -1,4 +1,5 @@
-import moment from 'moment'
+import { relativeBlogDate } from '@/utils/blogDate'
+import BlogImage from '@/components/BlogImage'
 import Link from 'next/link'
 import { FC } from 'react'
 
@@ -16,12 +17,8 @@ const Blog: FC<IBlog> = ({
 	return (
 		<Link
 			href={`/blogs/${slug}`}
-			className='hover:text-orange-500 transition hover:-translate-y-2'>
-			<div
-				className='w-full h-32 bg-cover bg-center bg-no-repeat shadow-2xl rounded-2xl'
-				style={{
-							backgroundImage: `url(${thumbnailURL}?v=${new Date().getTime()})`,
-				}}></div>
+			className='min-w-0 hover:text-orange-400 transition-colors'>
+			<BlogImage src={thumbnailURL} alt={title} className='aspect-video w-full object-cover rounded-2xl' />
 
 			<div className='mt-4 space-y-4'>
 				<div className='font-semibold line-clamp-1 text-xl'>
@@ -32,7 +29,7 @@ const Blog: FC<IBlog> = ({
 
 				<div className='flex items-center mt-auto justify-between'>
 					<div className='text-sm text-gray-300'>
-						{moment(createdAt).fromNow()}
+						{relativeBlogDate(createdAt)}
 					</div>
 					<div className='text-sm text-gray-300'>
 						{calcMinRead(content)}

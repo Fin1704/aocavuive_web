@@ -12,9 +12,11 @@ import {
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import moment from 'moment'
+import { blogDate, relativeBlogDate } from '@/utils/blogDate'
 
 import Link from 'next/link'
+import AutoTextarea from '@/components/AutoTextarea'
+import BlogImage from '@/components/BlogImage'
 
 import { db } from '@/config/firebase'
 import { style } from '@/constants/style'
@@ -61,7 +63,7 @@ export default function AdminBlogsPage() {
 			})) as IBlog[]
 			data.sort(
 				(a, b) =>
-					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+					(blogDate(b.createdAt)?.getTime() ?? 0) - (blogDate(a.createdAt)?.getTime() ?? 0),
 			)
 			setBlogs(data)
 		} catch {
@@ -143,9 +145,9 @@ export default function AdminBlogsPage() {
 	if (!mounted || !isLoggedIn || !isAdmin) return null
 
 	return (
-		<div className='min-h-screen p-6 space-y-6' style={{ backgroundColor: '#13161b' }}>
-			<div className='flex items-center justify-between'>
-				<div className='flex items-center gap-3'>
+		<div className='space-y-8'>
+			<div className='flex flex-wrap items-center justify-between gap-4'>
+				<div className='flex flex-wrap items-center gap-3'>
 					<Link
 						href='/admin'
 						className='text-gray-400 hover:text-white transition-colors text-sm'>
@@ -164,7 +166,7 @@ export default function AdminBlogsPage() {
 
 			{/* Form */}
 			{showForm && (
-				<div className='bg-semidark rounded-2xl p-6 space-y-4'>
+				<div className='border-t border-white/10 pt-6 space-y-5'>
 					<h2 className='text-lg font-bold text-white'>
 						{editingId ? 'Sửa bài viết' : 'Thêm bài viết mới'}
 					</h2>
@@ -177,7 +179,7 @@ export default function AdminBlogsPage() {
 									value={form.slug}
 									onChange={(e) => setForm({ ...form, slug: e.target.value })}
 									placeholder='bai-viet-cua-toi'
-									className='w-full h-10 rounded-lg bg-[#13161b] border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
+									className='w-full h-10 rounded-lg bg-transparent border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
 								/>
 							</div>
 							<div className='space-y-1'>
@@ -187,7 +189,7 @@ export default function AdminBlogsPage() {
 									value={form.title}
 									onChange={(e) => setForm({ ...form, title: e.target.value })}
 									placeholder='Tiêu đề bài viết'
-									className='w-full h-10 rounded-lg bg-[#13161b] border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
+									className='w-full h-10 rounded-lg bg-transparent border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
 								/>
 							</div>
 							<div className='space-y-1'>
@@ -197,7 +199,7 @@ export default function AdminBlogsPage() {
 									value={form.thumbnailURL}
 									onChange={(e) => setForm({ ...form, thumbnailURL: e.target.value })}
 									placeholder='https://...'
-									className='w-full h-10 rounded-lg bg-[#13161b] border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
+									className='w-full h-10 rounded-lg bg-transparent border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
 								/>
 							</div>
 							<div className='space-y-1'>
@@ -207,28 +209,31 @@ export default function AdminBlogsPage() {
 									value={form.tags}
 									onChange={(e) => setForm({ ...form, tags: e.target.value })}
 									placeholder='cá, game, sự kiện'
-									className='w-full h-10 rounded-lg bg-[#13161b] border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
+									className='w-full h-10 rounded-lg bg-transparent border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
 								/>
 							</div>
 						</div>
 						<div className='space-y-1'>
-							<label className='text-xs text-gray-400'>Mô tả</label>
-							<textarea
+							<label htmlFor='blog-description' className='text-xs text-gray-400'>Mô tả</label>
+							<AutoTextarea
+								id='blog-description'
 								value={form.description}
 								onChange={(e) => setForm({ ...form, description: e.target.value })}
 								placeholder='Mô tả ngắn...'
 								rows={2}
-								className='w-full rounded-lg bg-[#13161b] border border-white/10 text-white px-3 py-2 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30 resize-none'
+								className='w-full rounded-lg bg-transparent border border-white/10 text-white px-3 py-2 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30 resize-none'
 							/>
 						</div>
 						<div className='space-y-1'>
-							<label className='text-xs text-gray-400'>Nội dung</label>
-							<textarea
+							<label htmlFor='blog-content' className='text-xs text-gray-400'>Nội dung · Markdown / HTML</label>
+							<AutoTextarea
+								id='blog-content'
+								markdown
 								value={form.content}
 								onChange={(e) => setForm({ ...form, content: e.target.value })}
 								placeholder='Nội dung bài viết...'
 								rows={8}
-								className='w-full rounded-lg bg-[#13161b] border border-white/10 text-white px-3 py-2 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30 resize-y'
+								className='w-full rounded-lg bg-transparent border border-white/10 text-white px-3 py-2 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30 resize-none'
 							/>
 						</div>
 						<div className='flex gap-3'>
@@ -251,75 +256,27 @@ export default function AdminBlogsPage() {
 			)}
 
 			{/* Table */}
-			<div className='bg-semidark rounded-2xl p-6 space-y-4'>
+			<div className='border-t border-white/10 pt-6 space-y-5'>
 				<h2 className='text-lg font-bold text-white'>Danh sách ({blogs.length})</h2>
 				{loading ? (
 					<p className='text-gray-400 text-sm'>Đang tải...</p>
 				) : blogs.length === 0 ? (
 					<p className='text-gray-400 text-sm'>Chưa có bài viết nào.</p>
 				) : (
-					<div className='overflow-x-auto'>
-						<table className='w-full text-sm text-white'>
-							<thead>
-								<tr className='text-gray-400 border-b border-white/10'>
-									<th className='text-left py-2 pr-4'>Thumbnail</th>
-									<th className='text-left py-2 pr-4'>Tiêu đề</th>
-									<th className='text-left py-2 pr-4'>Slug</th>
-									<th className='text-left py-2 pr-4'>Tags</th>
-									<th className='text-left py-2 pr-4'>Ngày tạo</th>
-									<th className='text-left py-2'>Actions</th>
-								</tr>
-							</thead>
-							<tbody>
-								{blogs.map((blog) => (
-									<tr
-										key={blog.id}
-										className='border-b border-white/5 hover:bg-white/5'>
-										<td className='py-2 pr-4'>
-											{blog.thumbnailURL ? (
-												// eslint-disable-next-line @next/next/no-img-element
-												<img
-													src={blog.thumbnailURL}
-													alt={blog.title}
-													className='w-16 h-10 object-cover rounded-lg'
-												/>
-											) : (
-												<div className='w-16 h-10 rounded-lg bg-white/10 flex items-center justify-center text-gray-500 text-xs'>
-													No img
-												</div>
-											)}
-										</td>
-										<td className='py-2 pr-4 font-medium max-w-[200px] truncate'>
-											{blog.title}
-										</td>
-										<td className='py-2 pr-4 text-gray-400 max-w-[120px] truncate'>
-											{blog.slug}
-										</td>
-										<td className='py-2 pr-4 text-gray-400'>
-											{blog.tags?.slice(0, 2).join(', ')}
-											{blog.tags?.length > 2 ? '...' : ''}
-										</td>
-										<td className='py-2 pr-4 text-gray-400 whitespace-nowrap'>
-											{moment(blog.createdAt as unknown as number).fromNow()}
-										</td>
-										<td className='py-2'>
-											<div className='flex gap-2'>
-												<button
-													onClick={() => openEdit(blog)}
-													className='px-3 py-1 rounded-lg text-white text-xs font-semibold bg-white/10 hover:bg-white/20 transition-colors'>
-													Sửa
-												</button>
-												<button
-													onClick={() => handleDelete(blog.id, blog.title)}
-													className='px-3 py-1 rounded-lg text-red-400 text-xs font-semibold bg-red-400/10 hover:bg-red-400/20 transition-colors'>
-													Xóa
-												</button>
-											</div>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
+					<div className='divide-y divide-white/10'>
+						{blogs.map(blog => <article key={blog.id} className='flex flex-col gap-5 py-6 sm:flex-row sm:items-start'>
+							<BlogImage src={blog.thumbnailURL} alt={blog.title} className='aspect-video w-full shrink-0 rounded-xl object-cover sm:w-44 xl:w-56' />
+							<div className='min-w-0 flex-1 space-y-2'>
+								<div className='flex flex-wrap items-center gap-2 text-xs text-gray-400'><span>{relativeBlogDate(blog.createdAt)}</span>{blog.tags?.map(tag => <span key={tag} className='rounded-md border border-white/10 px-2 py-1'>{tag}</span>)}</div>
+								<Link href={`/blogs/${blog.slug}`} className='block text-lg font-semibold leading-snug hover:text-orange-300'>{blog.title}</Link>
+								<p className='line-clamp-2 text-sm leading-6 text-gray-400'>{blog.description}</p>
+								<p className='break-all text-xs text-gray-500'>/blogs/{blog.slug}</p>
+							</div>
+							<div className='flex shrink-0 gap-2'>
+								<button type='button' onClick={() => openEdit(blog)} aria-label={`Sửa ${blog.title}`} className='min-h-10 rounded-lg border border-white/15 px-4 text-sm hover:bg-white/5'>Sửa</button>
+								<button type='button' onClick={() => handleDelete(blog.id, blog.title)} aria-label={`Xóa ${blog.title}`} className='min-h-10 rounded-lg px-3 text-sm text-red-400 hover:bg-red-400/10'>Xóa</button>
+							</div>
+						</article>)}
 					</div>
 				)}
 			</div>

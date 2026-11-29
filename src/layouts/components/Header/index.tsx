@@ -1,5 +1,9 @@
 'use client'
 
+import { memo } from 'react'
+import { IconChevronDown, IconSettings, IconLogout } from '@tabler/icons-react'
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+
 import Image from 'next/image'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -16,7 +20,7 @@ const Header = () => {
 	const displayName = user?.username ?? user?.email?.split('@')[0] ?? 'User'
 
 	return (
-		<div className='h-16 sticky top-0 left-0 w-full z-20 flex items-center justify-between bg-dark px-2 sm:px-4'>
+		<div className='h-16 sticky top-0 left-0 w-full z-20 flex items-center justify-between border-b border-white/10 bg-dark px-3 sm:px-5'>
 			<Link href='/'>
 				<Image
 					src='/logo.png'
@@ -41,27 +45,24 @@ const Header = () => {
 
 				{!mounted ? null : isLoggedIn ? (
 					<>
-						{/* Avatar + info */}
-						<div className='flex items-center gap-2 sm:gap-3'>
-							<Link href='/settings' aria-label='Thông tin tài khoản'><UserAvatar src={user?.avatar_url} name={displayName} /></Link>
-
-							<div className='min-w-0'>
-								<div className='text-white font-semibold text-sm leading-tight truncate max-w-36'>
-									{displayName}
-								</div>
-								<div className='flex items-center gap-2 text-xs text-gray-400'>
-									<span className='hidden lg:inline'>{user?.account?.vip ? `VIP ${user.account.vip.vip_level}` : 'Chưa có VIP'}</span>
-									<CurrencyBalances account={user?.account} className='text-white font-medium' />
-								</div>
-							</div>
-						</div>
-
-						{/* Logout */}
-						<button
-							onClick={logout}
-							className='px-2 sm:px-4 py-2 text-sm font-semibold text-white rounded-lg border border-white/20 bg-white/5 hover:bg-white/10 transition-colors'>
-							Đăng xuất
-						</button>
+						<CurrencyBalances account={user?.account} className='text-xs text-white' />
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<button type='button' className='group flex items-center gap-2 rounded-xl p-1.5 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-primary data-[state=open]:bg-white/5' aria-label='Menu tài khoản'>
+									<UserAvatar src={user?.avatar_url} name={displayName} className={user?.account?.vip ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-dark' : ''} />
+									<span className='hidden sm:block text-sm font-semibold text-white max-w-32 truncate'>{displayName}</span>
+									{user?.account?.vip && <span className='rounded-md bg-amber-400/15 px-2 py-1 text-xs font-bold text-amber-300'>VIP {user.account.vip.vip_level}</span>}
+									<IconChevronDown size={14} className='text-gray-400 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none' />
+								</button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align='end' className='w-52 border-white/10 bg-dark text-white'>
+								<DropdownMenuItem asChild className='focus:bg-primary/10 focus:text-primary'>
+									<Link href='/settings'><IconSettings /> Cài đặt</Link>
+								</DropdownMenuItem>
+								<DropdownMenuSeparator className='bg-white/10' />
+								<DropdownMenuItem onSelect={logout} className='text-red-300 focus:bg-red-400/10 focus:text-red-300'><IconLogout /> Đăng xuất</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
 					</>
 				) : (
 					<>
@@ -84,4 +85,4 @@ const Header = () => {
 	)
 }
 
-export default Header
+export default memo(Header)

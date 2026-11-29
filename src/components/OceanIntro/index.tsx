@@ -15,7 +15,7 @@ const bubbles = Array.from({ length: 28 }, (_, i) => ({
 } as CSSProperties))
 const sparks = Array.from({ length: 24 }, (_, i) => ({ '--x': `${i * 43 % 100}%`, '--y': `${i * 31 % 100}%`, '--delay': `${-i * .71}s` } as CSSProperties))
 
-export default function OceanIntro({ children }: { children: ReactNode }) {
+export default function OceanIntro({ children, contentId }: { children: ReactNode; contentId?: string }) {
 	const [stage, dispatch] = useReducer(transition, 'checking')
 	const [hasBackground, setHasBackground] = useState(false)
 	const [hidden, setHidden] = useState(false)
@@ -28,6 +28,16 @@ export default function OceanIntro({ children }: { children: ReactNode }) {
 	const ripplesRef = useRef<HTMLDivElement>(null)
 	const lastRipple = useRef(0)
 	const finished = stage === 'done'
+	useEffect(() => {
+		const content = contentId ? document.getElementById(contentId) : null
+		if (!content || finished) return
+		content.inert = true
+		content.setAttribute('aria-hidden', 'true')
+		return () => {
+			content.inert = false
+			content.removeAttribute('aria-hidden')
+		}
+	}, [contentId, finished])
 	const reveal = useCallback(() => dispatch('REVEAL'), [])
 	const skip = useCallback(() => { didInteract.current = true; session.complete(); dispatch('SKIP') }, [])
 
@@ -90,8 +100,8 @@ export default function OceanIntro({ children }: { children: ReactNode }) {
 		if (stage === 'wiping') openRef.current?.focus({ preventScroll: true })
 		if (stage === 'revealing' || stage === 'entering') skipRef.current?.focus({ preventScroll: true })
 		if (stage === 'welcome') startRef.current?.focus({ preventScroll: true })
-		if (finished && didInteract.current) shellRef.current?.querySelector<HTMLElement>('main')?.focus({ preventScroll: true })
-	}, [stage, finished])
+		if (finished && didInteract.current) (contentId ? document.getElementById(contentId) : shellRef.current)?.querySelector<HTMLElement>('main')?.focus({ preventScroll: true })
+	}, [stage, finished, contentId])
 
 	const ripple = (event: ReactPointerEvent<HTMLDivElement>) => {
 		if (hidden) return

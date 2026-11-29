@@ -22,8 +22,9 @@
 .check-in-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
 .check-in-summary { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:12px; }
 .check-in-combo { display:flex; align-items:center; gap:5px; white-space:nowrap; color:#e8eaed; }
-.check-in-combo svg { color:var(--check-in-accent); }
-.check-in-record { color:var(--check-in-muted); }
+.check-in-combo svg { color:#ff923e; fill:#ff923e33; }
+.check-in-record { display:flex; align-items:center; gap:5px; color:var(--check-in-muted); }
+.check-in-record svg { color:#facc15; fill:#facc1533; flex-shrink:0; }
 .check-in-claim { display:flex; align-items:center; justify-content:center; gap:7px; min-height:42px; padding:10px 18px; border:0; border-radius:8px; background:#efa15c; color:#20180f; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s; }
 .check-in-claim:hover:not(:disabled) { background:#ffb674; }
 .check-in-claim:disabled { cursor:default; background:#242c32; color:#a6b6b5; }

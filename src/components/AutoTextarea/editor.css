@@ -1,0 +1,7 @@
+.auto-textarea { display:block; resize:none; overflow:hidden; }
+.markdown-editor { position:relative; isolation:isolate; }
+.markdown-editor-highlight,.markdown-editor-input { margin:0; border:0; padding:16px; width:100%; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:14px; font-weight:400; line-height:1.75; letter-spacing:normal; tab-size:4; white-space:pre-wrap; overflow-wrap:anywhere; word-break:normal; }
+.markdown-editor-highlight { position:absolute; inset:0; pointer-events:none; color:#e5e7eb; overflow:hidden; }
+.markdown-editor-input { position:relative; background:transparent; color:transparent; caret-color:#fff; outline:none; min-height:240px; }
+.markdown-editor-input::selection { background:#fb923c44; }
+.markdown-editor-input::placeholder { color:#6b7280; }

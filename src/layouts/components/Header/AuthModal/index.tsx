@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { FaFacebookF, FaGoogle } from 'react-icons/fa6'
 import { z } from 'zod'
 
 import Modal from '@/components/Modal'
@@ -129,29 +128,6 @@ const AuthModal = () => {
 							Submit
 						</Button>
 
-						<div className='flex items-center gap-3'>
-							<div className='flex-1 h-[2px] rounded-full bg-gray-200'></div>
-							<div className='srhink-0 font-semibold text-gray-500'>
-								OR
-							</div>
-							<div className='flex-1 h-[2px] rounded-full bg-gray-200'></div>
-						</div>
-
-						<div className='flex items-center gap-3'>
-							<Button className='flex-1 bg-blue-600 text-white'>
-								<FaFacebookF />
-								Facebook
-							</Button>
-
-							<Button
-								style={{
-									backgroundImage: style.backgroundImage,
-								}}
-								className='flex-1'>
-								<FaGoogle />
-								Google
-							</Button>
-						</div>
 					</form>
 				</Form>
 			</Modal>
