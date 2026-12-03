@@ -20,7 +20,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import DailyCheckIn from '@/components/DailyCheckIn'
 
 import Banner from '@/components/Hero/Banner'
-import BlogImage from '@/components/shared/BlogImage'
 import Discover from '@/components/Discover'
 import Leaderboards from '@/components/Leaderboards'
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form'
@@ -28,7 +27,6 @@ import { Input } from '@/components/ui/input'
 import { db } from '@/config/firebase'
 import { style } from '@/constants/style'
 import { useAuth } from '@/hooks/useAuth'
-import { IBlog } from '@/interfaces/blog'
 
 const emailSchema = z.object({ email: z.string().email('Email không hợp lệ') })
 type EmailForm = z.infer<typeof emailSchema>
@@ -143,15 +141,6 @@ const JoinCard = () => (
 
 export default function Home() {
 	const { user, isLoggedIn, mounted } = useAuth()
-	const [secondEvent, setSecondEvent] = useState<IBlog | null>(null)
-
-	useEffect(() => {
-		;(async () => {
-			const snapshot = await getDocs(collection(db, 'blogs'))
-			const data = snapshot.docs.map((doc) => doc.data()) as IBlog[]
-			setSecondEvent(data.find(blog => blog.slug === 'mo-dang-ky-truoc') ?? data.find(blog => /mở đăng ký/i.test(blog.title)) ?? null)
-		})()
-	}, [])
 
 	return (
 		<div className='grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6'>
@@ -159,18 +148,12 @@ export default function Home() {
 			<div className='flex flex-col gap-8 sm:gap-10 min-w-0'>
 				<h1 className='text-2xl font-semibold text-white'>Trung tâm sự kiện</h1>
 
-				<div className='order-2 md:order-none'><Banner /></div>
-
-				<div className='order-1 md:order-none flex flex-col xl:flex-row gap-4'>
-					{secondEvent && <Link href={`/blogs/${secondEvent.slug}`} className='relative min-h-56 flex-1 overflow-hidden rounded-2xl'>
-						<BlogImage src={secondEvent.thumbnailURL} alt={secondEvent.title} className='absolute inset-0 h-full w-full object-cover' />
-						<div className='absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent' />
-						<div className='absolute bottom-5 left-5 right-5 font-bold text-xl text-white'>{secondEvent.title}</div>
-					</Link>}
-					{mounted && isLoggedIn && <div className='min-w-0 flex-1'><DailyCheckIn key={user!.id} userId={user!.id} /></div>}
+				<div className='grid min-w-0 gap-4 xl:grid-cols-[1.15fr_0.85fr]'>
+					<div className={`min-w-0 ${mounted && isLoggedIn ? '' : 'xl:col-span-2'}`}><Banner /></div>
+					{mounted && isLoggedIn && <div className='min-w-0'><DailyCheckIn key={user!.id} userId={user!.id} /></div>}
 				</div>
 
-				<div className='order-4 md:order-none'><Discover /></div>
+				<Discover />
 			</div>
 
 			{/* Right column */}

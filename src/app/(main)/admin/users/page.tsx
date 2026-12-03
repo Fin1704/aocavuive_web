@@ -48,27 +48,29 @@ export default function AdminUsersPage() {
 
 	return (
 		<div className='mx-auto w-full max-w-[1440px] space-y-6'>
-			<div className='flex items-center gap-3'>
-				<Link
-					href='/admin'
-					className='text-gray-400 hover:text-white transition-colors text-sm'>
+			<nav aria-label='Breadcrumb' className='flex items-center gap-3 text-sm'>
+				<Link href='/admin' className='inline-flex min-h-9 items-center gap-1.5 text-gray-400 transition-colors hover:text-white'>
 					← Quản trị
 				</Link>
 				<span className='text-gray-600'>/</span>
-				<h1 className='text-2xl font-bold text-white'>Quản lý Users</h1>
-			</div>
+				<span className='text-gray-300'>Người dùng</span>
+			</nav>
+			<header>
+				<h1 className='text-2xl font-bold tracking-tight text-white sm:text-3xl'>Quản lý người dùng</h1>
+				<p className='mt-2 text-sm text-ocean-muted'>Tìm tài khoản, xem hoạt động và cập nhật username.</p>
+			</header>
 
 			<UserDirectory revision={revision} onSelect={setUserId} />
 
 			{/* Change username */}
-			<div className='bg-semidark rounded-2xl p-6 space-y-5 max-w-lg'>
+			<section aria-labelledby='change-username-title' className='max-w-2xl rounded-2xl border border-white/8 bg-semidark p-5 sm:p-6 space-y-5'>
 				<div className='flex items-center gap-3'>
-					<div className='w-9 h-9 rounded-xl bg-orange-400/10 flex items-center justify-center'>
+					<div className='grid size-10 place-items-center rounded-xl bg-orange-400/10'>
 						<FaAt size={16} className='text-orange-400' />
 					</div>
 					<div>
-						<p className='font-semibold text-white'>Đổi username</p>
-						<p className='text-xs text-gray-500'>Admin có thể thay đổi không giới hạn số lần</p>
+						<h2 id='change-username-title' className='font-semibold text-white'>Đổi username</h2>
+						<p className='mt-0.5 text-xs text-ocean-muted'>Chọn một tài khoản trong danh sách để điền User ID.</p>
 					</div>
 				</div>
 
@@ -80,7 +82,7 @@ export default function AdminUsersPage() {
 							value={userId}
 							onChange={(e) => setUserId(e.target.value)}
 							placeholder='UUID của người dùng'
-							className='w-full h-10 rounded-lg bg-dark border border-white/10 text-white px-3 text-sm font-mono placeholder:text-gray-600 placeholder:font-sans focus:outline-none focus:border-white/30'
+							className='w-full h-10 rounded-lg bg-dark border border-white/10 text-white px-3 text-sm font-mono placeholder:text-gray-600 placeholder:font-sans focus:outline-none focus:border-brand-teal/50 focus:ring-2 focus:ring-brand-teal/20'
 						/>
 					</div>
 					<div className='space-y-1'>
@@ -95,15 +97,15 @@ export default function AdminUsersPage() {
 								minLength={3}
 								maxLength={50}
 								pattern='^[a-zA-Z0-9_]+$'
-								className='w-full h-10 rounded-lg bg-dark border border-white/10 text-white pl-7 pr-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
+								className='w-full h-10 rounded-lg bg-dark border border-white/10 text-white pl-7 pr-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-brand-teal/50 focus:ring-2 focus:ring-brand-teal/20'
 							/>
 						</div>
-						<p className='text-xs text-gray-600'>3–50 ký tự · Chữ cái, số và dấu gạch dưới (_)</p>
+					<p className='text-xs text-ocean-muted'>3–50 ký tự · Chữ cái, số và dấu gạch dưới (_)</p>
 					</div>
 					<button
 						type='submit'
 						disabled={saving || !userId.trim() || !newUsername.trim()}
-						className='w-full h-10 rounded-lg text-white font-semibold text-sm transition-opacity hover:opacity-90 disabled:opacity-50'
+						className='w-full h-11 rounded-lg text-white font-semibold text-sm transition-opacity hover:opacity-90 disabled:opacity-50'
 						style={{ backgroundImage: style.backgroundImage }}>
 						{saving ? 'Đang lưu...' : 'Đặt username'}
 					</button>
@@ -112,13 +114,13 @@ export default function AdminUsersPage() {
 				{lastResult && (
 					<div className='flex items-center gap-2 p-3 rounded-xl bg-green-500/10 border border-green-500/20'>
 						<FaLock size={12} className='text-green-400 shrink-0' />
-						<p className='text-xs text-green-400'>
+					<p className='text-xs text-green-400 break-words'>
 							Thành công: <span className='font-mono font-semibold'>@{lastResult.username}</span>
-							<span className='text-green-500/70 ml-1'>· {lastResult.userId}</span>
+							<span className='text-green-500/70 ml-1 font-mono break-all'>· {lastResult.userId}</span>
 						</p>
 					</div>
 				)}
-			</div>
+			</section>
 		</div>
 	)
 }

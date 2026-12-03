@@ -34,11 +34,11 @@ export default function Banner() {
 		return () => clearInterval(timer)
 	}, [banners.length, paused, reducedMotion, activeIndex])
 
-	if (loading) return <Skeleton className='h-84 rounded-2xl' />
+	if (loading) return <Skeleton className='h-full min-h-64 rounded-2xl sm:min-h-72' />
 	if (!banners.length) return null
 	const current = banners[activeIndex]
 
-	return <section aria-label='Tin nổi bật' aria-roledescription='trình chiếu' className='relative isolate h-84 overflow-hidden rounded-2xl bg-dark'
+	return <section aria-label='Tin nổi bật' aria-roledescription='trình chiếu' className='relative isolate h-full min-h-64 overflow-hidden rounded-2xl bg-dark sm:min-h-72'
 		onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
 		onFocus={() => setPaused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false) }}>
 		{banners.map((banner, i) => <motion.div key={banner.id} className='absolute inset-0' initial={false}

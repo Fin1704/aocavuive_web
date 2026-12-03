@@ -9,11 +9,18 @@ import {
 	getCachedAnalyticsMetrics,
 	getStickiness,
 } from '@/services/analyticsService'
+import { getCachedTotalBlogViews, getTotalBlogViews } from '@/services/blogViewService'
+import { Skeleton } from '@/components/ui/skeleton'
 
-const numberFormatter = new Intl.NumberFormat('vi-VN')
+const compactCountFormatter = new Intl.NumberFormat('en', {
+	notation: 'compact',
+	maximumFractionDigits: 1,
+})
+const fullCountFormatter = new Intl.NumberFormat('vi-VN')
 
 export default function AnalyticsOverview() {
 	const [result, setResult] = useState<AnalyticsMetricsResult | null>(null)
+	const [blogViews, setBlogViews] = useState<number | null>(null)
 	const [isLoading, setIsLoading] = useState(true)
 	const [error, setError] = useState<string | null>(null)
 
@@ -21,7 +28,15 @@ export default function AnalyticsOverview() {
 		setIsLoading(true)
 		setError(null)
 		try {
-			setResult(await getAnalyticsMetrics(forceRefresh))
+			const [metricsResponse, viewsResponse] = await Promise.allSettled([
+				getAnalyticsMetrics(forceRefresh),
+				getTotalBlogViews(forceRefresh),
+			])
+			if (metricsResponse.status === 'fulfilled') setResult(metricsResponse.value)
+			if (viewsResponse.status === 'fulfilled') setBlogViews(viewsResponse.value)
+			if (metricsResponse.status === 'rejected' || viewsResponse.status === 'rejected') {
+				setError('Một số số liệu chưa tải được. Vui lòng thử lại.')
+			}
 		} catch {
 			setError('Không thể tải số liệu phân tích. Vui lòng thử lại.')
 		} finally {
@@ -32,10 +47,17 @@ export default function AnalyticsOverview() {
 	useEffect(() => {
 		let active = true
 		setResult(getCachedAnalyticsMetrics())
+		setBlogViews(getCachedTotalBlogViews())
 		setIsLoading(true)
-		getAnalyticsMetrics(false)
-			.then(next => { if (active) setResult(next) })
-			.catch(() => { if (active) setError('Không thể tải số liệu phân tích. Vui lòng thử lại.') })
+		Promise.allSettled([getAnalyticsMetrics(false), getTotalBlogViews(false)])
+			.then(([metricsResponse, viewsResponse]) => {
+				if (!active) return
+				if (metricsResponse.status === 'fulfilled') setResult(metricsResponse.value)
+				if (viewsResponse.status === 'fulfilled') setBlogViews(viewsResponse.value)
+				if (metricsResponse.status === 'rejected' || viewsResponse.status === 'rejected') {
+					setError('Một số số liệu chưa tải được. Vui lòng thử lại.')
+				}
+			})
 			.finally(() => { if (active) setIsLoading(false) })
 		return () => { active = false }
 		// Initial load only; refreshes are user-triggered.
@@ -67,11 +89,12 @@ export default function AnalyticsOverview() {
 
 			{isEmpty && <p className='text-sm text-gray-400'>Chưa ghi nhận người dùng hoạt động trong các khoảng thời gian này.</p>}
 
-			<div className='grid grid-cols-2 gap-x-5 gap-y-4 lg:grid-cols-4 lg:gap-0'>
-				<MetricCard label='Hoạt động hôm nay' abbreviation='DAU' value={metrics ? numberFormatter.format(metrics.dau) : '—'} />
-				<MetricCard label='7 ngày gần nhất' abbreviation='WAU' value={metrics ? numberFormatter.format(metrics.wau) : '—'} />
-				<MetricCard label='30 ngày gần nhất' abbreviation='MAU' value={metrics ? numberFormatter.format(metrics.mau) : '—'} />
-				<MetricCard label='DAU / MAU' abbreviation='Stickiness' value={metrics ? `${getStickiness(metrics).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : '—'} />
+			<div className='grid grid-cols-2 gap-x-5 gap-y-4 md:grid-cols-3 lg:grid-cols-5 lg:gap-0'>
+				<MetricCard label='Hoạt động hôm nay' abbreviation='DAU' value={metrics ? compactCountFormatter.format(metrics.dau) : '—'} fullValue={metrics ? fullCountFormatter.format(metrics.dau) : undefined} loading={isLoading && !metrics} />
+				<MetricCard label='7 ngày gần nhất' abbreviation='WAU' value={metrics ? compactCountFormatter.format(metrics.wau) : '—'} fullValue={metrics ? fullCountFormatter.format(metrics.wau) : undefined} loading={isLoading && !metrics} />
+				<MetricCard label='30 ngày gần nhất' abbreviation='MAU' value={metrics ? compactCountFormatter.format(metrics.mau) : '—'} fullValue={metrics ? fullCountFormatter.format(metrics.mau) : undefined} loading={isLoading && !metrics} />
+				<MetricCard label='DAU / MAU' abbreviation='Stickiness' value={metrics ? `${getStickiness(metrics).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : '—'} loading={isLoading && !metrics} />
+				<MetricCard label='Lượt xem blog' abbreviation='Views' value={blogViews === null ? '—' : compactCountFormatter.format(blogViews)} fullValue={blogViews === null ? undefined : fullCountFormatter.format(blogViews)} loading={isLoading && blogViews === null} />
 			</div>
 
 			<p aria-live='polite' className='border-t border-white/8 pt-3 text-xs text-ocean-muted/65'>
@@ -86,16 +109,20 @@ function MetricCard({
 	label,
 	abbreviation,
 	value,
+	fullValue,
+	loading = false,
 }: {
 	label: string
 	abbreviation: string
 	value: string
+	fullValue?: string
+	loading?: boolean
 }) {
 	return (
 		<div className='min-w-0 py-1 lg:border-r lg:border-white/10 lg:px-5 lg:last:border-r-0 lg:first:pl-0 lg:last:pr-0'>
 			<p className='truncate text-xs text-ocean-muted' title={label}>{label}</p>
 			<div className='mt-2 flex min-w-0 items-baseline gap-2'>
-				<p className='truncate text-2xl font-semibold leading-tight tabular-nums text-white sm:text-3xl'>{value}</p>
+				{loading ? <Skeleton className='h-8 w-20 rounded-md sm:h-9' /> : <p className='truncate text-2xl font-semibold leading-tight tabular-nums text-white sm:text-3xl' title={fullValue ? `${fullValue} ${label}` : value}>{value}</p>}
 				<p className='shrink-0 text-[10px] uppercase tracking-wider text-ocean-muted/60'>{abbreviation}</p>
 			</div>
 		</div>

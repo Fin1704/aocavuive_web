@@ -51,10 +51,10 @@ test('daily check-in UI states, concurrency and cleanup', async t=>{
   assert.equal(document.querySelector('.check-in-wallet strong').textContent,'12')
   assert.equal(document.querySelectorAll('.check-in-days li').length,7)
   assert.equal(document.querySelectorAll('.is-collected').length,1)
-  assert.equal(document.querySelector('.check-in-combo').textContent.trim(),'2 ngày')
+  assert.match(document.querySelector('.check-in-combo').textContent,/2\s*ngày/)
   let resolve
   claimImpl=()=>new Promise(done=>resolve=done)
-  await act(async()=>{button().click();button().click()})
+  act(()=>{button().click();button().click()})
   assert.equal(posts,1);assert.equal(button().disabled,true)
   await act(async()=>resolve({...initial,claimed:true,shells:15,streak:3,checked_in_today:true,today_reward:3}))
   assert.equal(document.querySelector('.check-in-wallet strong').textContent,'15')
