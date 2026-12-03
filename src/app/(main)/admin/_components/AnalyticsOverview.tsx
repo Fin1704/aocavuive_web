@@ -46,11 +46,11 @@ export default function AnalyticsOverview() {
 	const updatedAt = result ? new Date(result.fetchedAt).toLocaleString('vi-VN') : null
 
 	return (
-		<section aria-labelledby='analytics-overview-title' className='space-y-4'>
+		<section aria-labelledby='analytics-overview-title' className='space-y-5'>
 			<div className='flex flex-wrap items-center justify-between gap-3'>
 				<div>
 					<h2 id='analytics-overview-title' className='text-lg font-semibold text-white'>Hoạt động người dùng</h2>
-					<p className='mt-1 text-sm text-ocean-muted'>Số tài khoản hoạt động theo ngày lịch Việt Nam</p>
+					<p className='mt-2 text-sm text-ocean-muted'>Số tài khoản hoạt động theo ngày lịch Việt Nam</p>
 				</div>
 				<button
 					type='button'
@@ -75,7 +75,7 @@ export default function AnalyticsOverview() {
 			</div>
 
 			<p aria-live='polite' className='border-t border-white/8 pt-3 text-xs text-ocean-muted/65'>
-				{isLoading && !result ? 'Đang tải số liệu…' : result?.cached ? 'Đang dùng số liệu đã lưu trong bộ nhớ.' : 'Số liệu được lưu trong bộ nhớ 5 phút.'}
+				{isLoading && !result ? 'Đang tải số liệu…' : result?.cached ? 'Đã lưu' : ''}
 				{updatedAt && ` Cập nhật: ${updatedAt}.`}
 			</p>
 		</section>

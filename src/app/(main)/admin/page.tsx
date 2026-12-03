@@ -14,55 +14,46 @@ const MENU_ITEMS = [
 	{
 		href: '/admin/client-updates',
 		label: 'Cập nhật game',
-		description: 'Phát hành, khôi phục và quản lý cập nhật Windows, Android, iOS',
 		icon: '📦',
 	},
 	{
 		href: '/admin/servers',
 		label: 'Quản lý Servers',
-		description: 'Thêm, sửa, xóa danh sách máy chủ game',
 		icon: '🖥️',
 	},
 	{
 		href: '/admin/csv-links',
 		label: 'Quản lý Link CSV',
-		description: 'Lưu trữ và ánh xạ link Google Sheets CSV theo Key',
 		icon: '📊',
 	},
 	{
 		href: '/admin/vip',
 		label: 'Quản lý mốc VIP',
-		description: 'Tạo, chỉnh sửa và xóa các mốc VIP theo exp',
 		icon: '⭐',
 	},
 	{
 		href: '/admin/exp',
 		label: 'Quản lý Exp',
-		description: 'Đặt hoặc cộng exp trực tiếp cho người dùng',
 		icon: '🎯',
 	},
 	{
 		href: '/admin/posts',
 		label: 'Bài đăng sự kiện',
-		description: 'Tạo và quản lý các thông báo, sự kiện trong game',
 		icon: '📢',
 	},
 	{
 		href: '/admin/subscribers',
 		label: 'Subscribers',
-		description: 'Xem danh sách người đã đăng ký nhận thông báo',
 		icon: '📬',
 	},
 	{
 		href: '/admin/users',
 		label: 'Quản lý Users',
-		description: 'Đổi username và thông tin tài khoản người dùng',
 		icon: '👤',
 	},
 	{
 		href: '/admin/blogs',
 		label: 'Quản lý Blogs',
-		description: 'Thêm, sửa, xóa các bài viết trên trang web',
 		icon: '📝',
 	},
 ]
@@ -107,11 +98,11 @@ export default function AdminPage() {
 	if (!mounted || !isLoggedIn || !isAdmin) return null
 
 	return (
-		<div className='mx-auto max-w-[1440px] space-y-7'>
+		<div className='mx-auto max-w-[1440px] space-y-10'>
 			<header className='flex flex-wrap items-center justify-between gap-5 border-b border-white/8 pb-6'>
 				<div>
 					<h1 className='text-2xl font-bold tracking-tight text-white sm:text-3xl'>Trang quản trị</h1>
-					<p className='mt-1 text-sm text-ocean-muted'>Bảng điều khiển và các công cụ quản lý Ao Cá Vui Vẻ</p>
+					<p className='mt-2 text-sm text-ocean-muted'>Bảng điều khiển và các công cụ quản lý Ao Cá Vui Vẻ</p>
 				</div>
 				<div className='flex items-center gap-3'>
 					{lastMigrated && <span className='hidden rounded-full border border-state-success/15 bg-state-success/5 px-3 py-2 text-xs text-state-success sm:inline'>Lần chạy: {lastMigrated}</span>}
@@ -137,16 +128,15 @@ export default function AdminPage() {
 						<Link
 							key={item.href}
 							href={item.href}
-							className='group flex min-h-24 items-start gap-4 rounded-xl border border-white/[0.07] px-4 py-5 transition-colors hover:border-white/15 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/60'
+							className='group flex min-h-20 items-center gap-4 rounded-xl border border-white/[0.07] px-4 py-4 transition-colors hover:border-white/15 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/60'
 						>
 							<span className='w-9 shrink-0 pt-0.5 text-2xl leading-none' aria-hidden='true'>
 								{item.icon}
 							</span>
-							<span className='min-w-0 flex-1 space-y-1.5 pt-0.5'>
+							<span className='min-w-0 flex-1'>
 								<span className='block font-semibold text-white transition-colors group-hover:text-brand-orange'>
 									{item.label}
 								</span>
-								<span className='block text-sm leading-5 text-ocean-muted/75'>{item.description}</span>
 							</span>
 						</Link>
 					))}
