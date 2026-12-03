@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Database, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { Database, ShieldAlert } from 'lucide-react'
 
 import { useAuth } from '@/hooks/useAuth'
 import { runDatabaseMigration } from '@/services/migrationService'
@@ -109,13 +109,9 @@ export default function AdminPage() {
 	return (
 		<div className='mx-auto max-w-[1440px] space-y-7'>
 			<header className='flex flex-wrap items-center justify-between gap-5 border-b border-white/8 pb-6'>
-				<div className='flex items-center gap-4'>
-					<ShieldCheck size={24} className='shrink-0 text-brand-teal' aria-hidden='true' />
-					<div>
-						<p className='text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-teal/80'>Quản trị hệ thống</p>
-						<h1 className='mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Trang quản trị</h1>
-						<p className='mt-1 text-sm text-ocean-muted'>Bảng điều khiển và các công cụ quản lý Ao Cá Vui Vẻ</p>
-					</div>
+				<div>
+					<h1 className='text-2xl font-bold tracking-tight text-white sm:text-3xl'>Trang quản trị</h1>
+					<p className='mt-1 text-sm text-ocean-muted'>Bảng điều khiển và các công cụ quản lý Ao Cá Vui Vẻ</p>
 				</div>
 				<div className='flex items-center gap-3'>
 					{lastMigrated && <span className='hidden rounded-full border border-state-success/15 bg-state-success/5 px-3 py-2 text-xs text-state-success sm:inline'>Lần chạy: {lastMigrated}</span>}
@@ -133,10 +129,7 @@ export default function AdminPage() {
 
 			<section aria-labelledby='admin-tools-title' className='space-y-4'>
 				<div className='flex items-end justify-between gap-4'>
-					<div>
-						<p className='text-[11px] font-semibold uppercase tracking-[0.18em] text-ocean-muted/65'>Không gian làm việc</p>
-						<h2 id='admin-tools-title' className='mt-1 text-lg font-semibold text-white'>Công cụ quản trị</h2>
-					</div>
+					<h2 id='admin-tools-title' className='text-lg font-semibold text-white'>Công cụ quản trị</h2>
 					<span className='rounded-full border border-white/8 px-3 py-1 text-xs text-ocean-muted'>{MENU_ITEMS.length} công cụ</span>
 				</div>
 				<div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
