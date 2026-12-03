@@ -63,7 +63,7 @@ export default function ClientUpdatesPage() {
     }
   }
   if (!mounted || !isLoggedIn || !isAdmin) return null
-  return <main className='min-h-screen bg-dark px-4 py-8 text-white sm:px-8'><div className='mx-auto max-w-5xl'>
+  return <div className='mx-auto w-full max-w-5xl'>
     <Link href='/admin' className={`${button} mb-6`}><ArrowLeft size={18} /> Quản trị</Link>
     <h1 className='text-2xl font-bold sm:text-3xl'>Cập nhật game</h1>
     <p className='mt-2 text-white/65'>Mỗi hệ điều hành có một bản đang phát hành. Có thể đưa bất kỳ bản lưu cũ nào lên lại.</p>
@@ -117,5 +117,5 @@ export default function ClientUpdatesPage() {
         </article>)}</div>
       </section>
     </>}
-  </div></main>
+  </div>
 }

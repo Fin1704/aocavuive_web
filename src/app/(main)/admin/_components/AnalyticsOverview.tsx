@@ -46,7 +46,7 @@ export default function AnalyticsOverview() {
 	const updatedAt = result ? new Date(result.fetchedAt).toLocaleString('vi-VN') : null
 
 	return (
-		<section aria-labelledby='analytics-overview-title' className='space-y-5 rounded-2xl border border-white/10 bg-panel p-5 sm:p-6'>
+		<section aria-labelledby='analytics-overview-title' className='space-y-5 rounded-2xl border border-white/10 bg-transparent p-5 sm:p-6'>
 			<div className='flex flex-wrap items-center justify-between gap-3'>
 				<div>
 					<h2 id='analytics-overview-title' className='flex items-center gap-2 text-lg font-semibold'>
@@ -97,7 +97,7 @@ function MetricCard({
 	icon: React.ReactNode
 }) {
 	return (
-		<div className='flex min-w-0 items-center gap-3 rounded-xl bg-white/[0.025] p-3 sm:p-4'>
+		<div className='flex min-w-0 items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.012] p-3 sm:p-4'>
 			<div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200'>{icon}</div>
 			<div className='min-w-0'>
 				<p className='truncate text-xs text-gray-400' title={label}>{label}</p>

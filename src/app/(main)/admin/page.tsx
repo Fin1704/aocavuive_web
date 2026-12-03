@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Database, ShieldAlert, PackageOpen } from 'lucide-react'
+import { Database, ShieldAlert, ShieldCheck } from 'lucide-react'
 
 import { useAuth } from '@/hooks/useAuth'
 import { runDatabaseMigration } from '@/services/migrationService'
@@ -15,7 +15,7 @@ const MENU_ITEMS = [
 		href: '/admin/client-updates',
 		label: 'Cập nhật game',
 		description: 'Phát hành, khôi phục và quản lý cập nhật Windows, Android, iOS',
-		icon: <PackageOpen size={28} aria-hidden='true' />,
+		icon: '📦',
 	},
 	{
 		href: '/admin/servers',
@@ -107,48 +107,58 @@ export default function AdminPage() {
 	if (!mounted || !isLoggedIn || !isAdmin) return null
 
 	return (
-		<div className='space-y-8'>
-			<div className='mb-8 flex flex-wrap items-center justify-between gap-4'>
-				<div>
-					<h1 className='text-2xl font-bold text-white'>Trang Quản Trị</h1>
-					<p className='text-sm text-gray-400 mt-1'>
-						Bảng điều khiển và các công cụ quản trị hệ thống
-					</p>
+		<div className='mx-auto max-w-[1440px] space-y-7'>
+			<header className='flex flex-wrap items-center justify-between gap-5 border-b border-white/8 pb-6'>
+				<div className='flex items-center gap-4'>
+					<ShieldCheck size={24} className='shrink-0 text-brand-teal' aria-hidden='true' />
+					<div>
+						<p className='text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-teal/80'>Quản trị hệ thống</p>
+						<h1 className='mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl'>Trang quản trị</h1>
+						<p className='mt-1 text-sm text-ocean-muted'>Bảng điều khiển và các công cụ quản lý Ao Cá Vui Vẻ</p>
+					</div>
 				</div>
 				<div className='flex items-center gap-3'>
-					{lastMigrated && <span className='hidden text-xs text-emerald-400/80 sm:inline'>Lần chạy: {lastMigrated}</span>}
+					{lastMigrated && <span className='hidden rounded-full border border-state-success/15 bg-state-success/5 px-3 py-2 text-xs text-state-success sm:inline'>Lần chạy: {lastMigrated}</span>}
 					<button
 						type='button'
 						onClick={() => setMigrationOpen(true)}
-						className='inline-flex min-h-11 items-center gap-2 rounded-xl border border-amber-400/20 bg-gradient-to-r from-amber-600 to-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-600/20 transition hover:from-amber-500 hover:to-orange-500 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer'
+						className='inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand-orange/40 bg-brand-orange px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-orange/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold'
 					>
-						<Database size={18} aria-hidden='true' /> Migrate Database
+						<Database size={17} aria-hidden='true' /> Migrate database
 					</button>
 				</div>
-			</div>
+			</header>
 
 			<AnalyticsOverview />
 
-			{/* Navigation Cards */}
-			<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'>
-				{MENU_ITEMS.map((item) => (
-					<Link
-						key={item.href}
-						href={item.href}
-						className='group rounded-2xl p-6 flex gap-4 items-start hover:bg-white/5 transition-colors border border-white/5 hover:border-white/10'
-					>
-						<span className='text-3xl mt-0.5'>{item.icon}</span>
-						<div className='space-y-1'>
-							<p
-								className='font-semibold text-white group-hover:text-orange-300 transition-colors'
-							>
-								{item.label}
-							</p>
-							<p className='text-sm text-gray-400'>{item.description}</p>
-						</div>
-					</Link>
-				))}
-			</div>
+			<section aria-labelledby='admin-tools-title' className='space-y-4'>
+				<div className='flex items-end justify-between gap-4'>
+					<div>
+						<p className='text-[11px] font-semibold uppercase tracking-[0.18em] text-ocean-muted/65'>Không gian làm việc</p>
+						<h2 id='admin-tools-title' className='mt-1 text-lg font-semibold text-white'>Công cụ quản trị</h2>
+					</div>
+					<span className='rounded-full border border-white/8 px-3 py-1 text-xs text-ocean-muted'>{MENU_ITEMS.length} công cụ</span>
+				</div>
+				<div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'>
+					{MENU_ITEMS.map((item) => (
+						<Link
+							key={item.href}
+							href={item.href}
+							className='group flex min-h-24 items-start gap-4 rounded-xl border border-white/[0.07] px-4 py-5 transition-colors hover:border-white/15 hover:bg-white/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal/60'
+						>
+							<span className='w-9 shrink-0 pt-0.5 text-2xl leading-none' aria-hidden='true'>
+								{item.icon}
+							</span>
+							<span className='min-w-0 flex-1 space-y-1.5 pt-0.5'>
+								<span className='block font-semibold text-white transition-colors group-hover:text-brand-orange'>
+									{item.label}
+								</span>
+								<span className='block text-sm leading-5 text-ocean-muted/75'>{item.description}</span>
+							</span>
+						</Link>
+					))}
+				</div>
+			</section>
 
 			{migrationOpen && (
 				<div className='fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm' role='presentation'>

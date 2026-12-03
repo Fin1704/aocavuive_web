@@ -174,7 +174,7 @@ export default function AdminCsvLinksPage() {
 		'h-10 rounded-xl bg-dark border border-white/10 text-white px-3.5 text-sm placeholder:text-gray-500 focus:outline-none focus:border-amber-500/50 transition-colors w-full'
 
 	return (
-		<div className='min-h-screen p-6 space-y-8' style={{ backgroundColor: 'var(--app-surface)' }}>
+		<div className='mx-auto w-full max-w-[1440px] space-y-8'>
 			{/* Top Header */}
 			<div className='flex flex-wrap items-center justify-between gap-4'>
 				<div>

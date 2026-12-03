@@ -146,12 +146,12 @@ export default function AdminServersPage() {
 	if (!mounted || !isLoggedIn || !isAdmin) return null
 
 	const inputCls =
-		'h-9 rounded-lg bg-dark border border-white/10 text-white px-3 text-sm placeholder:text-gray-600 focus:outline-none focus:border-white/30'
+		'h-10 w-full min-w-0 rounded-lg border border-white/10 bg-dark px-3 text-sm text-white placeholder:text-gray-600 focus:border-white/30 focus:outline-none'
 	const selectCls =
-		'h-9 rounded-lg bg-dark border border-white/10 text-white px-3 text-sm focus:outline-none focus:border-white/30'
+		'h-10 w-full min-w-0 rounded-lg border border-white/10 bg-dark px-3 text-sm text-white focus:border-white/30 focus:outline-none'
 
 	return (
-		<div className='min-h-screen p-6 space-y-6' style={{ backgroundColor: 'var(--app-surface)' }}>
+		<div className='mx-auto w-full max-w-[1440px] space-y-6'>
 			<div className='flex items-center gap-3'>
 				<Link
 					href='/admin'
@@ -166,62 +166,62 @@ export default function AdminServersPage() {
 
 			<div className='bg-semidark rounded-2xl p-6 space-y-4'>
 				<h2 className='text-white font-semibold'>Thêm server mới</h2>
-				<form onSubmit={handleCreate} className='flex flex-wrap gap-3 items-end'>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>Số server</label>
+				<form onSubmit={handleCreate} className='grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-8'>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>Số server</label>
 						<input
 							type='number'
 							min={1}
 							value={form.server_number}
 							onChange={(e) => setForm({ ...form, server_number: e.target.value })}
 							placeholder='1'
-							className={`${inputCls} w-20`}
+							className={inputCls}
 						/>
 					</div>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>Tên server</label>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>Tên server</label>
 						<input
 							type='text'
 							value={form.name}
 							onChange={(e) => setForm({ ...form, name: e.target.value })}
 							placeholder='Server Mới'
-							className={`${inputCls} w-40`}
+							className={inputCls}
 						/>
 					</div>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>URL *</label>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>URL *</label>
 						<input
 							type='text'
 							value={form.url}
 							onChange={(e) => setForm({ ...form, url: e.target.value })}
 							placeholder='https://server1.aocavuive.com'
-							className={`${inputCls} w-52`}
+							className={inputCls}
 							required
 						/>
 					</div>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>Trạng thái</label>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>Trạng thái</label>
 						<select
 							value={form.status}
 							onChange={(e) => setForm({ ...form, status: e.target.value as Status })}
-							className={`${selectCls} w-36`}>
+							className={selectCls}>
 							<option value='offline'>Offline</option>
 							<option value='online'>Online</option>
 							<option value='maintenance'>Bảo trì</option>
 						</select>
 					</div>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>IP</label>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>IP</label>
 						<input
 							type='text'
 							value={form.ip}
 							onChange={(e) => setForm({ ...form, ip: e.target.value })}
 							placeholder='192.168.1.1'
-							className={`${inputCls} w-36`}
+							className={inputCls}
 						/>
 					</div>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>Port</label>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>Port</label>
 						<input
 							type='number'
 							min={1}
@@ -229,23 +229,23 @@ export default function AdminServersPage() {
 							value={form.port}
 							onChange={(e) => setForm({ ...form, port: e.target.value })}
 							placeholder='8080'
-							className={`${inputCls} w-24`}
+							className={inputCls}
 						/>
 					</div>
-					<div className='space-y-1'>
-						<label className='text-xs text-gray-400'>Ghi chú</label>
+					<div className='min-w-0 space-y-1'>
+						<label className='block text-xs text-gray-400'>Ghi chú</label>
 						<input
 							type='text'
 							value={form.note}
 							onChange={(e) => setForm({ ...form, note: e.target.value })}
 							placeholder='Ghi chú...'
-							className={`${inputCls} w-44`}
+							className={inputCls}
 						/>
 					</div>
 					<button
 						type='submit'
 						disabled={creating}
-						className='h-9 px-5 rounded-lg text-white font-semibold text-sm transition-opacity hover:opacity-90 disabled:opacity-60'
+						className='col-span-1 h-10 w-full rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:col-span-2 lg:col-span-1'
 						style={{ backgroundImage: style.backgroundImage }}>
 						{creating ? 'Đang thêm...' : 'Thêm Server'}
 					</button>

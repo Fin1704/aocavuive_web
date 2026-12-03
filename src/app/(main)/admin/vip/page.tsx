@@ -93,9 +93,7 @@ export default function AdminVipPage() {
 	if (!mounted || !isLoggedIn || !isAdmin) return null
 
 	return (
-		<div
-			className='min-h-screen p-6 space-y-6'
-			style={{ backgroundColor: 'var(--app-surface)' }}>
+		<div className='mx-auto w-full max-w-[1440px] space-y-6'>
 			<div className='flex items-center gap-3'>
 				<Link
 					href='/admin'
