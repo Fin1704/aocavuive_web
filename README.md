@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ao Cá Vui Vẻ Web
 
-## Getting Started
+Frontend built with Next.js App Router, React, TypeScript, Tailwind CSS, and Firebase Firestore.
 
-First, run the development server:
+## Project structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```text
+src/
+  app/
+    (auth)/              Login and registration routes with their shared layout
+    (main)/              Main application routes and the shared app shell
+    admin/_components/   Admin-only analytics section
+  assets/fonts/          Geist font used by next/font/local, with its license
+  components/
+    shared/              Components reused across routes
+    ui/                  Reusable UI primitives
+    Blog/, DailyCheckIn/, Hero/, Leaderboards/  Feature components
+  config/                Firebase and API configuration
+  hooks/                 Reusable React hooks
+  interfaces/            Shared TypeScript data types
+  layouts/               Application shell and navigation
+  services/              API and Firestore operations
+  utils/                 Small shared helpers
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Route groups do not add URL segments. For example, `app/(auth)/login` remains `/login`, and `app/(main)/dashboard` remains `/dashboard`. The marketplace route is `/marketplace`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Geist is loaded with `next/font/local`, which optimizes a font file supplied by the app; it does not include Geist itself. Set `NEXT_PUBLIC_SITE_URL` to the deployed site's origin (for example, `https://example.com`) so social image URLs resolve absolutely. The site domain is intentionally not guessed in source.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Development
 
-## Learn More
+```bash
+bun install
+bun run dev
+bun run typecheck
+bun run test
+bun run build
+bun run start
+```
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Firebase analytics schema and Firestore rules deployment notes are in [docs/firebase-analytics.md](docs/firebase-analytics.md).

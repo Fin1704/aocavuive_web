@@ -22,8 +22,8 @@ Module._load = function(name, ...args) {
  if (name === 'next/link') return React.forwardRef(({ href, children, ...props }, ref) => React.createElement('a', { href, ref, ...props }, children))
  if (name === 'next/image') return props => React.createElement('img', props)
  if (name === '@/hooks/useAuth') return { useAuth: () => ({ mounted: true, isLoggedIn: true, user: { username: 'Tester', account: null }, logout: () => logouts++ }) }
- if (name === '@/components/UserAvatar') return () => React.createElement('span', null, 'T')
- if (name === '@/components/CurrencyBalances') return () => null
+ if (name === '@/components/shared/UserAvatar') return () => React.createElement('span', null, 'T')
+ if (name === '@/components/shared/CurrencyBalances') return () => null
  if (name === '@/components/ui/button') return { Button: props => React.createElement('button', props) }
  if (name === '@/constants/style') return { style: {} }
  if (name === '@/components/ui/dropdown-menu') return originalLoad.call(this, require('node:path').resolve(__dirname, '../src/components/ui/dropdown-menu.tsx'), ...args)

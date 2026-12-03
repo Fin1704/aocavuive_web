@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, Flame, RotateCw, Trophy } from 'lucide-react'
-import CurrencyIcon from '../CurrencyIcon'
+import CurrencyIcon from '@/components/shared/CurrencyIcon'
 import { CheckInStatus, claimCheckIn, getCheckIn } from '@/services/checkInService'
 import './daily-check-in.css'
 

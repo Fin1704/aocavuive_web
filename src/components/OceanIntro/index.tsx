@@ -8,7 +8,7 @@ import { createSession, PORTRAIT_QUERY, transition, waitForImage } from './model
 import './ocean-intro.css'
 import './fish-frames.css'
 
-const session = createSession(() => window.sessionStorage)
+const session = createSession(() => window.localStorage)
 const bubbles = Array.from({ length: 28 }, (_, i) => ({
 	'--x': `${(i * 37 + 7) % 100}%`, '--size': `${9 + i % 7 * 10}px`,
 	'--duration': `${7 + i % 6 * 1.7}s`, '--delay': `${-i * 1.7}s`,

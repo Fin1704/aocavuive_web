@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import Image from 'next/image'
-import CurrencyIcon from '@/components/CurrencyIcon'
+import CurrencyIcon from '@/components/shared/CurrencyIcon'
 import { FC, memo } from 'react'
 import { GiTrophy } from 'react-icons/gi'
 

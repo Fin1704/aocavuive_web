@@ -25,9 +25,16 @@ const api = {
  accountRequest:(...args)=>request(...args),
 }
 const originalLoad = Module._load
-Module._load = function(name,...args) { return name === '@/services/checkInService' ? api : originalLoad.call(this,name,...args) }
+Module._load = function(name,...args) {
+ if (name === '@/services/checkInService') return api
+ if (name === '@/hooks/useAuth') return { useAuth: () => ({ user:null, mounted:true, isLoggedIn:false }) }
+ if (name === '@/services/analyticsService') return { trackAnalyticsActivity: async () => {} }
+ if (name === '@/components/shared/CurrencyIcon') return () => null
+ if (name === 'next/navigation') return { usePathname: () => '/' }
+ return originalLoad.call(this,name,...args)
+}
 const DailyCheckIn = require('../src/components/DailyCheckIn/index.tsx').default
-const UserActivity = require('../src/components/UserActivity.tsx').default
+const UserActivity = require('../src/components/shared/UserActivity.tsx').default
 Module._load = originalLoad
 const host = document.getElementById('root')
 const button = () => document.querySelector('.check-in-claim')

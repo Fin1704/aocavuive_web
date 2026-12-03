@@ -5,6 +5,7 @@ import Image from 'next/image'
 
 import {
 	IconSettings, IconSettingsFilled,
+	IconBuildingStore,
 	IconArticle, IconArticleFilled,
 	IconShield, IconShieldFilled,
 	IconStar, IconStarFilled,
@@ -22,6 +23,12 @@ const publicPages = [
 		label: 'Trung tâm sự kiện',
 		icon: <IconStar size={18} stroke={1.75} />,
 		activeIcon: <IconStarFilled size={18} />,
+	},
+	{
+		href: '/marketplace',
+		label: 'Chợ trời',
+		icon: <IconBuildingStore size={18} stroke={1.75} />,
+		activeIcon: <IconBuildingStore size={18} stroke={2.5} />,
 	},
 ]
 

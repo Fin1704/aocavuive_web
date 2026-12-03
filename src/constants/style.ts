@@ -1,6 +1,6 @@
 const style = {
 	backgroundImage:
-		'linear-gradient(104.04deg,rgb(255, 180, 68),rgb(235, 111, 58))',
+		'linear-gradient(104.04deg,var(--brand-gold),var(--brand-orange))',
 }
 
 export { style }

@@ -7,8 +7,8 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import Image from 'next/image'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import UserAvatar from '@/components/UserAvatar'
-import CurrencyBalances from '@/components/CurrencyBalances'
+import UserAvatar from '@/components/shared/UserAvatar'
+import CurrencyBalances from '@/components/shared/CurrencyBalances'
 
 import { Button } from '@/components/ui/button'
 import { style } from '@/constants/style'

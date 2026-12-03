@@ -21,7 +21,7 @@ Module._load = function(name, ...args) {
  if (name === 'next/navigation') return { usePathname: () => pathname }
  if (name === 'next/link') return ({ href, children, ...props }) => React.createElement('a', { href, ...props }, children)
  if (name === '../components/Sidebar') return Sidebar
- if (['../components/Header', '@/components/UserActivity', '@/components/CurrencyIcon'].includes(name)) return () => null
+ if (['../components/Header', '@/components/shared/UserActivity', '@/components/shared/CurrencyIcon'].includes(name)) return () => null
  if (name === '@/components/OceanIntro') return () => React.createElement('div', { 'data-intro': true })
  return originalLoad.call(this, name, ...args)
 }

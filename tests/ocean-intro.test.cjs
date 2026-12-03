@@ -19,7 +19,7 @@ test('skip works at every stage and cannot be undone by delayed callbacks', () =
  assert.equal(transition('checking', 'SEEN_SESSION'), 'done')
 })
 
-test('completion persists across page instances in the same storage and not a fresh tab', () => {
+test('completion persists across instances sharing browser storage; a new visitor has no completion', () => {
  const data = new Map()
  const storage = { getItem: key => data.get(key) ?? null, setItem: (key,value) => data.set(key,value) }
  const first = createSession(() => storage)

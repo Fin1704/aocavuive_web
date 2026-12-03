@@ -13,13 +13,13 @@ const { createRoot } = require('react-dom/client')
 require.extensions['.tsx'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename)
 require.extensions['.ts'] = require.extensions['.tsx']
 const { blogDate, relativeBlogDate } = require('../src/utils/blogDate.ts')
-const BlogImage = require('../src/components/BlogImage/index.tsx').default
+const BlogImage = require('../src/components/shared/BlogImage/index.tsx').default
 let documents = []
 const originalLoad = Module._load
 Module._load = function(name, ...args) {
  if (name === 'firebase/firestore') return { collection: () => null, getDocs: async () => ({ docs: documents }) }
  if (name === '@/config/firebase') return { db: {} }
- if (name === '@/components/BlogImage') return BlogImage
+ if (name === '@/components/shared/BlogImage') return BlogImage
  if (name === '@/components/ui/skeleton') return { Skeleton: () => null }
  if (name === '@/constants/style') return { style: {} }
  if (name === 'next/link') return ({ children, href, ...props }) => React.createElement('a', { href, ...props }, children)

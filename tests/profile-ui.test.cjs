@@ -15,10 +15,12 @@ const original = Module._load
 let profile = { id: 'one', account: { gold: 1234, shells: 8 } }
 Module._load = function(name, ...args) {
  if (name === '@/services/authService') return { getMe: async () => structuredClone(profile) }
+ if (name === '@/config/api') return { getServerUrl: () => 'https://account.aocavuive.com' }
+ if (name === 'next/navigation') return { useRouter: () => ({ push() {}, replace() {} }) }
  return original.call(this, name, ...args)
 }
-const Avatar = require('../src/components/UserAvatar.tsx').default
-const Balances = require('../src/components/CurrencyBalances.tsx').default
+const Avatar = require('../src/components/shared/UserAvatar.tsx').default
+const Balances = require('../src/components/shared/CurrencyBalances.tsx').default
 const { useAuth } = require('../src/hooks/useAuth.ts')
 Module._load = original
 const host = document.getElementById('root')

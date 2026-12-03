@@ -19,7 +19,7 @@ Module._load=function(name,...args){
  if(name==='@/services/clientUpdateService')return api
  return original.call(this,name,...args)
 }
-const Page=require('../src/app/admin/client-updates/page.tsx').default
+const Page=require('../src/app/(main)/admin/client-updates/page.tsx').default
 Module._load=original
 const findButton=text=>[...document.querySelectorAll('button')].find(b=>b.textContent.includes(text))
 test('admin UI pins current, restores history once, prevents deleting current and supports iOS',async()=>{

@@ -1,5 +1,5 @@
 import { relativeBlogDate } from '@/utils/blogDate'
-import BlogImage from '@/components/BlogImage'
+import BlogImage from '@/components/shared/BlogImage'
 import Link from 'next/link'
 import { FC } from 'react'
 

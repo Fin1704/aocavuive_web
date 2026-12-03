@@ -1,0 +1,50 @@
+.ocean-dashboard {
+ position:relative; isolation:isolate;
+}
+.ocean-dashboard::before {
+ content:''; position:absolute; z-index:-1; pointer-events:none;
+ inset:-24px min(-24px,calc((1440px - 100vw)/2)) -64px;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ocean-deep) 38%,transparent),color-mix(in srgb,var(--ocean-deep) 52%,transparent) 65%,color-mix(in srgb,var(--app-background) 68%,transparent)),url('/ocean-intro/reef-landscape-clear.webp') center top/cover no-repeat;
+}
+.ocean-dashboard-welcome {
+ position:relative; isolation:isolate; overflow:hidden; min-height:176px;
+ padding:28px 32px; border:0; border-radius:24px;
+ background:linear-gradient(90deg,color-mix(in srgb,var(--ocean-deep) 96%,transparent),color-mix(in srgb,var(--ocean-blue) 78%,transparent) 48%,color-mix(in srgb,var(--ocean-blue) 40%,transparent)),url('/ocean-intro/reef-landscape-clear.webp') center 42%/cover;
+ box-shadow:none;
+}
+.ocean-dashboard-welcome::after {
+ content:''; position:absolute; z-index:-1; pointer-events:none; right:10%; top:8%; width:36%; height:84%;
+ background:url('/ocean-intro/fish-school.webp') center/contain no-repeat; opacity:.9;
+}
+.ocean-dashboard-welcome h1 { text-shadow:0 3px 16px color-mix(in srgb,var(--ocean-deep) 85%,transparent); }
+.ocean-dashboard-settings { color:var(--ocean-text); background:color-mix(in srgb,var(--ocean-deep) 85%,transparent); border:0; box-shadow:none; }
+.ocean-dashboard-settings:hover { background:var(--ocean-blue); }
+.ocean-dashboard-panel {
+ position:relative; overflow:hidden; border:0; border-radius:22px;
+ background:color-mix(in srgb,var(--ocean-panel) 94%,transparent);
+ box-shadow:none;
+}
+.ocean-dashboard-panel h2 { color:var(--ocean-text); }
+.ocean-dashboard-checkin .daily-check-in { --check-in-muted:var(--ocean-muted); --check-in-accent:var(--brand-gold); }
+.ocean-dashboard-checkin .check-in-days li { color:var(--ocean-muted); }
+.ocean-dashboard-checkin .check-in-days li>div { background:var(--ocean-raised); border:0; box-shadow:none; }
+.ocean-dashboard-checkin .check-in-days .is-collected>div { background:var(--checkin-collected); color:var(--state-success); }
+.ocean-dashboard-checkin .check-in-days .is-today>div { box-shadow:none; }
+.ocean-dashboard-checkin .check-in-claim:disabled { color:var(--state-success); background:var(--checkin-disabled); border:0; }
+.ocean-dashboard-account { background:color-mix(in srgb,var(--ocean-deep) 94%,transparent); }
+.ocean-dashboard-stat { border:0; border-radius:14px; background:#ffffff04; }
+.ocean-dashboard .text-gray-400 { color:var(--ocean-muted); }
+.ocean-dashboard .text-gray-500,.ocean-dashboard .text-gray-600 { color:color-mix(in srgb,var(--ocean-muted) 70%,transparent); }
+.ocean-exp-track { background:var(--ocean-deep); border:0; box-shadow:none; }
+.ocean-exp-fill { background:linear-gradient(90deg,var(--ocean-blue),var(--brand-teal)); box-shadow:none; }
+.ocean-rank-row { background:color-mix(in srgb,var(--ocean-blue) 40%,transparent); border:0; }
+.ocean-rank-row:hover { background:color-mix(in srgb,var(--ocean-blue) 58%,transparent); }
+.ocean-rank-1 { background:linear-gradient(90deg,#b280242e,#51472722);  }
+.ocean-rank-2 { background:linear-gradient(90deg,#b0cde71c,#57708c15); }
+.ocean-rank-3 { background:linear-gradient(90deg,#cc895624,#86543a15); }
+@media(max-width:640px) {
+ .ocean-dashboard-welcome { min-height:160px; padding:22px 20px; border-radius:18px; }
+ .ocean-dashboard-welcome::after { width:58%; right:-10%; opacity:.45; }
+ .ocean-dashboard-panel { border-radius:18px; }
+ .ocean-dashboard-stat { flex-direction:column; align-items:flex-start; gap:10px; }
+}

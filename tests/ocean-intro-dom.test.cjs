@@ -34,7 +34,7 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 const findButton=text=>Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes(text) || b.getAttribute('aria-label')?.includes(text))
 function freshIntro() { delete require.cache[introPath]; return require(introPath).default }
 async function mountIntro({clear=true}={}) {
- if(clear) window.sessionStorage.clear()
+ if(clear) window.localStorage.clear()
  images=[]; observers=[]
  const Intro=freshIntro(); const root=createRoot(host)
  await act(async()=>root.render(React.createElement(Intro,null,React.createElement('main',{tabIndex:-1},'Existing home content'))))
@@ -68,7 +68,7 @@ test('OceanIntro DOM integration', async t => {
 
  await t.test('preview URL bypasses completed session; welcome uses image button and replay resets wipe', async()=> {
   reduced=true
-  window.sessionStorage.setItem('aocavuive:ocean-intro:v1','1')
+  window.localStorage.setItem('aocavuive:ocean-intro:v1','1')
   window.history.replaceState({},'', '/?intro=1')
   const root=await mountIntro({clear:false})
   try {
@@ -107,12 +107,13 @@ test('OceanIntro DOM integration', async t => {
   assert.equal(document.querySelector('[role=dialog]'),null)
   assert.equal(document.querySelector('main').parentElement.hasAttribute('inert'),false)
   assert.equal(document.activeElement.tagName,'MAIN')
-  assert.equal(window.sessionStorage.getItem('aocavuive:ocean-intro:v1'),'1')
+  assert.equal(window.localStorage.getItem('aocavuive:ocean-intro:v1'),'1')
   assert.ok(observers.every(observer=>observer.disconnected))
   await act(async()=>root.unmount())
  })
 
- await t.test('stored session suppresses intro on a fresh component instance (reload)', async()=> {
+ await t.test('persistent completion suppresses intro after a new browser session', async()=> {
+  window.sessionStorage.clear()
   const root=await mountIntro({clear:false})
   assert.equal(document.querySelector('[role=dialog]'),null)
   assert.equal(images.length,0)
@@ -154,7 +155,7 @@ test('OceanIntro DOM integration', async t => {
   await act(async()=>sleep(1250)); await click('Khám phá Ao Cá')
   await act(async()=>second.unmount())
   await sleep(230)
-  assert.equal(window.sessionStorage.getItem('aocavuive:ocean-intro:v1'),null)
+  assert.equal(window.localStorage.getItem('aocavuive:ocean-intro:v1'),null)
  })
 
  await t.test('hidden tab pauses transition and cancels canvas work; foreground resumes', async()=> {
@@ -176,27 +177,27 @@ test('OceanIntro DOM integration', async t => {
   await act(async()=>root.unmount())
  })
 
- await t.test('blocked sessionStorage still permits full animated entry', async()=> {
-  window.sessionStorage.clear()
-  const descriptor=Object.getOwnPropertyDescriptor(window,'sessionStorage')
-  Object.defineProperty(window,'sessionStorage',{configurable:true,get(){throw new Error('Storage blocked')}})
+ await t.test('blocked localStorage still permits full animated entry', async()=> {
+  window.localStorage.clear()
+  const descriptor=Object.getOwnPropertyDescriptor(window,'localStorage')
+  Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new Error('Storage blocked')}})
   try {
    const root=await mountIntro({clear:false}); await loaded(); await click('Mở đại dương')
    await act(async()=>sleep(1250)); await click('Khám phá Ao Cá'); await act(async()=>sleep(1850))
    assert.equal(document.querySelector('[role=dialog]'),null)
    await act(async()=>root.unmount())
-  } finally { Object.defineProperty(window,'sessionStorage',descriptor) }
+  } finally { Object.defineProperty(window,'localStorage',descriptor) }
  })
 
- await t.test('layout activates only on home; login and admin routes retain content without intro', async()=> {
+ await t.test('main layout activates intro only on home and keeps application routes mounted', async()=> {
   const Module=require('node:module'); const original=Module._load
   let route='/'
   Module._load=function(request,parent,isMain) {
    if(request==='next/navigation') return {usePathname:()=>route}
    if(request==='next/link') return {__esModule:true,default:props=>React.createElement('a',props)}
    if(request==='@/components/OceanIntro') return {__esModule:true,default:freshIntro()}
-   if(request==='@/components/UserActivity') return {__esModule:true,default:()=>null}
-   if(request==='@/components/CurrencyIcon') return original.call(this,path.resolve(__dirname,'../src/components/CurrencyIcon.tsx'),parent,isMain)
+   if(request==='@/components/shared/UserActivity') return {__esModule:true,default:()=>null}
+   if(request==='@/components/shared/CurrencyIcon') return original.call(this,path.resolve(__dirname,'../src/components/shared/CurrencyIcon.tsx'),parent,isMain)
    if(request==='../components/Header') return {__esModule:true,default:()=>React.createElement('header',null,'Header')}
    if(request==='../components/Sidebar') return {__esModule:true,default:()=>React.createElement('aside',null,'Sidebar')}
    return original.call(this,request,parent,isMain)
@@ -204,13 +205,13 @@ test('OceanIntro DOM integration', async t => {
   let Layout
   try { Layout=require('../src/layouts/Default/index.tsx').default } finally {Module._load=original}
   const root=createRoot(host)
-  window.sessionStorage.clear()
-  for(const pathname of ['/login','/register','/admin/users','/']) {
+  window.localStorage.clear()
+  for(const pathname of ['/admin/users','/']) {
    route=pathname
    await act(async()=>root.render(React.createElement(Layout,null,React.createElement('div',null,'Route content'))))
    assert.equal(!!document.querySelector('[role=dialog]'),pathname==='/')
    assert.ok(host.textContent.includes('Route content'))
-   assert.equal(!!document.querySelector('a[href="/dashboard"]'),!['/login','/register'].includes(pathname))
+   assert.equal(!!document.querySelector('a[href="/dashboard"]'),true)
   }
   route='/admin/users'
   await act(async()=>root.render(React.createElement(Layout,null,'Admin users')))
