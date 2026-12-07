@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { style } from '@/constants/style'
 import { register } from '@/services/authService'
+import { prepareWebEvent } from '@/services/webAnalytics'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 
@@ -66,9 +67,11 @@ export default function RegisterPage() {
 	})
 
 	const onSubmit = async (data: RegisterFormValues) => {
+		const trackSuccess = prepareWebEvent('sign_up')
 		try {
 			setIsLoading(true)
 			await register(data.email, data.password, data.username || undefined)
+			void trackSuccess()
 			toast.success('Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản.')
 			router.push('/login')
 		} catch (error) {

@@ -10,7 +10,7 @@ import {
 	where,
 } from 'firebase/firestore'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input'
 import { db } from '@/config/firebase'
 import { style } from '@/constants/style'
 import { useAuth } from '@/hooks/useAuth'
+import { prepareWebEvent } from '@/services/webAnalytics'
 
 const emailSchema = z.object({ email: z.string().email('Email không hợp lệ') })
 type EmailForm = z.infer<typeof emailSchema>
@@ -34,6 +35,8 @@ type EmailForm = z.infer<typeof emailSchema>
 const SubscribeCard = () => {
 	const [isLoading, setIsLoading] = useState(false)
 	const [count, setCount] = useState(0)
+	const started = useRef(false)
+	const pending = useRef(false)
 
 	useEffect(() => {
 		;(async () => {
@@ -47,7 +50,16 @@ const SubscribeCard = () => {
 		defaultValues: { email: '' },
 	})
 
+	const trackFormStart = () => {
+		if (started.current) return
+		started.current = true
+		void prepareWebEvent('launch_updates_start')()
+	}
+
 	const onSubmit = async (data: EmailForm) => {
+		if (pending.current) return
+		pending.current = true
+		const trackSuccess = prepareWebEvent('generate_lead')
 		try {
 			setIsLoading(true)
 			const usersRef = collection(db, 'subscribers')
@@ -64,12 +76,14 @@ const SubscribeCard = () => {
 				createdAt: Date.now(),
 				updatedAt: Date.now(),
 			})
+			void trackSuccess()
 			toast.success('Đăng ký thành công!')
 			setCount((c) => c + 1)
 			form.reset()
 		} catch {
 			toast.error('Đã có lỗi xảy ra, vui lòng thử lại!')
 		} finally {
+			pending.current = false
 			setIsLoading(false)
 		}
 	}
@@ -86,7 +100,7 @@ const SubscribeCard = () => {
 				</p>
 			</div>
 			<Form {...form}>
-				<form onSubmit={form.handleSubmit(onSubmit)} className='space-y-2'>
+				<form onFocus={trackFormStart} onSubmitCapture={trackFormStart} onSubmit={form.handleSubmit(onSubmit)} className='space-y-2'>
 					<FormField
 						control={form.control}
 						name='email'

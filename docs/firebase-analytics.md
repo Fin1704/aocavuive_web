@@ -25,3 +25,31 @@ The fragment permits public reads, creation and update only with the single `las
 Before enabling the feature, merge and deploy these rules through the project's existing rules workflow or Firebase Console. Confirm that no overlapping wildcard grants permissive access to this collection. Rules deployment is separate from the frontend build; this change does not deploy or modify remote Firebase configuration.
 
 The provided `analytics-8246a` Firebase snippet targets a different project than the app's existing Firebase configuration. Per the requirement to reuse the existing Firebase instance, this implementation uses the existing `db` export and does not switch projects. Confirm the intended project before merging/deploying the rules.
+
+## GA4 for the prelaunch website
+
+The website uses the `aocavuiveweb` Firebase app and the `G-5CGC5PXVJX` web stream. Website events use the Firebase Analytics SDK. The Firestore cards count signed-in web accounts and cumulative blog views. GA4 reports cover the visitors and events its tag can measure, including visitors who have not signed in.
+
+### Enable collection
+
+1. In **GA4 → Admin → Data streams**, open the web stream and confirm its measurement ID. Set the property's reporting time zone to Vietnam (`Asia/Ho_Chi_Minh`).
+2. Turn **Enhanced measurement** off for this stream. Next.js sends manual page views, and the website's form events use explicit success callbacks. Keep Google tag user-provided data collection disabled. In **Redact data**, keep email redaction enabled and add any query parameters used by external authentication links that can contain private values.
+3. Analytics starts automatically on tracked pages in supported browsers, including local and preview builds. Use browser debug mode to verify events in DebugView during testing.
+4. In **GA4 → Admin → Key events**, add `generate_lead` with the **Once per event** counting method. Use DebugView to check both the event name and its `lead_type` parameter.
+
+| Event | When sent | Event-specific parameters |
+| --- | --- | --- |
+| `page_view` | Initial load or pathname change to a tracked page | Page location and referrer |
+| `launch_updates_start` | First focus or submit on the home page's updates form per page visit | None |
+| `generate_lead` | After a new updates subscription is saved | `lead_type=launch_updates` |
+| `sign_up` | After the registration API confirms account creation | `method=email` |
+
+Page locations contain the route and recognized UTM parameters with letters, digits, underscores, or hyphens. Referrers contain only the external origin or a recognized internal route. Admin and blog editing routes are excluded from page views. Events do not include form values or account IDs.
+
+### Campaigns and reports
+
+- Append `?utm_source=old_game&utm_medium=referral&utm_campaign=prelaunch&utm_content=launcher_banner` to the real website URL for the old game's launcher. Use `utm_content=community_post` for a community post. Keep campaign tags off internal website links.
+- Open **Reports → Acquisition → Traffic acquisition**. Use `Session source / medium` and filter `Session campaign` to `prelaunch`. Select `generate_lead` in the key-event columns and record sessions, key events, and the session key event rate. Use **Landing page** for entry pages and **Pages and screens** for individual `/blogs/<slug>` views.
+- Use **User acquisition** or an exploration with **New users** and **Returning users** to monitor repeat website use. Keep the observed counts beside percentages.
+- In **Explore → Funnel exploration**, create a closed funnel. Use `page_view` with **Page location** matching `^https?://[^/?#]+/(\?.*)?$`, then `launch_updates_start`, then `generate_lead`. Allow intervening events. Review the last 7 and 28 days and show counts alongside rates.
+- For launch QA, check in [DebugView](https://firebase.google.com/docs/analytics/debugview) that a tagged landing and each in-site route change send one page view. Check that a first form interaction sends one start event, a saved subscription sends one lead event, and a successful registration sends one `sign_up`. Invalid submissions, duplicate subscriptions and failed requests should send no success event. Compare the test subscription with its corresponding Firestore `subscribers` record.

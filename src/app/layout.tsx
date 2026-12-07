@@ -3,6 +3,7 @@ import './globals.css'
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { Toaster } from '@/components/ui/sonner'
+import WebAnalytics from '@/components/shared/WebAnalytics'
 
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
@@ -56,6 +57,7 @@ export default async function RootLayout({
 			<body className={`${geist.className} ${geist.variable} antialiased`} suppressHydrationWarning>
 				{children}
 				<Toaster />
+				<WebAnalytics />
 				<Analytics />
 				<SpeedInsights />
 			</body>

@@ -65,14 +65,14 @@ export default function AnalyticsOverview() {
 
 	const metrics = result?.metrics
 	const isEmpty = !!metrics && metrics.dau === 0 && metrics.wau === 0 && metrics.mau === 0
-	const updatedAt = result ? new Date(result.fetchedAt).toLocaleString('vi-VN') : null
+	const updatedAt = result ? new Date(result.fetchedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : null
 
 	return (
 		<section aria-labelledby='analytics-overview-title' className='space-y-5'>
 			<div className='flex flex-wrap items-center justify-between gap-3'>
 				<div>
-					<h2 id='analytics-overview-title' className='text-lg font-semibold text-white'>Hoạt động người dùng</h2>
-					<p className='mt-2 text-sm text-ocean-muted'>Số tài khoản hoạt động theo ngày lịch Việt Nam</p>
+					<h2 id='analytics-overview-title' className='text-lg font-semibold text-white'>Tài khoản hoạt động trên web</h2>
+					<p className='mt-2 text-sm text-ocean-muted'>Tài khoản đã đăng nhập và mở web, tính theo ngày lịch Việt Nam.</p>
 				</div>
 				<button
 					type='button'
@@ -93,8 +93,8 @@ export default function AnalyticsOverview() {
 				<MetricCard label='Hoạt động hôm nay' abbreviation='DAU' value={metrics ? compactCountFormatter.format(metrics.dau) : '—'} fullValue={metrics ? fullCountFormatter.format(metrics.dau) : undefined} loading={isLoading && !metrics} />
 				<MetricCard label='7 ngày gần nhất' abbreviation='WAU' value={metrics ? compactCountFormatter.format(metrics.wau) : '—'} fullValue={metrics ? fullCountFormatter.format(metrics.wau) : undefined} loading={isLoading && !metrics} />
 				<MetricCard label='30 ngày gần nhất' abbreviation='MAU' value={metrics ? compactCountFormatter.format(metrics.mau) : '—'} fullValue={metrics ? fullCountFormatter.format(metrics.mau) : undefined} loading={isLoading && !metrics} />
-				<MetricCard label='DAU / MAU' abbreviation='Stickiness' value={metrics ? `${getStickiness(metrics).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : '—'} loading={isLoading && !metrics} />
-				<MetricCard label='Lượt xem blog' abbreviation='Views' value={blogViews === null ? '—' : compactCountFormatter.format(blogViews)} fullValue={blogViews === null ? undefined : fullCountFormatter.format(blogViews)} loading={isLoading && blogViews === null} />
+				<MetricCard label='DAU / MAU' abbreviation='Stickiness' value={metrics ? `${getStickiness(metrics).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%` : '—'} detail={metrics ? `${fullCountFormatter.format(metrics.dau)}/${fullCountFormatter.format(metrics.mau)} tài khoản` : undefined} loading={isLoading && !metrics} />
+				<MetricCard label='Lượt xem blog tích lũy' abbreviation='Views' value={blogViews === null ? '—' : compactCountFormatter.format(blogViews)} fullValue={blogViews === null ? undefined : fullCountFormatter.format(blogViews)} loading={isLoading && blogViews === null} />
 			</div>
 
 			<p aria-live='polite' className='border-t border-white/8 pt-3 text-xs text-ocean-muted/65'>
@@ -110,12 +110,14 @@ function MetricCard({
 	abbreviation,
 	value,
 	fullValue,
+	detail,
 	loading = false,
 }: {
 	label: string
 	abbreviation: string
 	value: string
 	fullValue?: string
+	detail?: string
 	loading?: boolean
 }) {
 	return (
@@ -125,6 +127,7 @@ function MetricCard({
 				{loading ? <Skeleton className='h-8 w-20 rounded-md sm:h-9' /> : <p className='truncate text-2xl font-semibold leading-tight tabular-nums text-white sm:text-3xl' title={fullValue ? `${fullValue} ${label}` : value}>{value}</p>}
 				<p className='shrink-0 text-[10px] uppercase tracking-wider text-ocean-muted/60'>{abbreviation}</p>
 			</div>
+			{detail && <p className='mt-1 text-xs text-ocean-muted'>{detail}</p>}
 		</div>
 	)
 }
