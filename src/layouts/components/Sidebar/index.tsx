@@ -49,6 +49,12 @@ const authPages = [
 
 const adminSubPages = [
 	{
+		href: '/admin/grant-admin',
+		label: 'Cấp quyền admin',
+		icon: <IconShield size={18} stroke={1.75} />,
+		activeIcon: <IconShieldFilled size={18} />,
+	},
+	{
 		href: '/admin',
 		label: 'Tổng quan',
 		icon: <IconShield size={18} stroke={1.75} />,
@@ -63,17 +69,17 @@ const adminSubPages = [
 ]
 
 const Sidebar = () => {
-	const { isAdmin, isLoggedIn, mounted } = useAuth()
+	const { isAdmin, canGrantAdmin, isLoggedIn, mounted } = useAuth()
 
 	return (
 		<div className='shrink-0 hidden md:flex flex-col justify-between py-4 px-2 w-52 h-full border-r border-white/10 bg-dark'>
 			<div className='flex flex-col gap-1'>
-				{mounted && isAdmin && (
+				{mounted && canGrantAdmin && (
 					<div className='flex flex-col gap-0.5'>
 						<p className='text-[10px] text-gray-500 uppercase tracking-widest px-3 pt-1 pb-0.5'>
 							Admin
 						</p>
-						{adminSubPages.map((page) => (
+						{adminSubPages.filter(page => isAdmin || page.href === '/admin/grant-admin').map((page) => (
 							<ActiveLink
 								key={page.href}
 								href={page.href}

@@ -72,3 +72,27 @@ export function listAdminUsers(params: { page: number; q: string; verified: stri
 export function getAdminUser(id: string, signal: AbortSignal) {
 	return read<AdminUserDetail>(`/admin/users/${encodeURIComponent(id)}`, signal)
 }
+
+export type AdminTarget = Pick<AdminUserSummary, 'id' | 'email' | 'username' | 'is_verified'> & {
+	is_self: boolean
+	is_admin: boolean
+}
+
+export async function adminByEmail(email: string, id?: string): Promise<AdminTarget> {
+	const token = localStorage.getItem('access_token')
+	if (!token) throw new Error('Phiên đăng nhập đã hết hạn.')
+	const response = await fetch(getApiUrl(id ? '/admin/users/grant-admin' : '/admin/users/admin-preview'), {
+		method: 'POST',
+		headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+		body: JSON.stringify({ email, id }),
+		cache: 'no-store',
+	})
+	const json = await response.json().catch(() => null)
+	if (response.status === 409) throw new Error('Tài khoản đã thay đổi. Hãy tra cứu lại email.')
+	if (response.status === 403) throw new Error('Bạn không có quyền thực hiện thao tác này.')
+	if (json?.message_key === 'user.not_found') throw new Error('Không tìm thấy tài khoản có email này.')
+	if (!response.ok || !json?.data?.id || (id && (json.data.id !== id || json.data.is_admin !== true))) {
+		throw new Error(json?.message || 'Không thể xác nhận kết quả. Hãy tra cứu lại email.')
+	}
+	return json.data
+}

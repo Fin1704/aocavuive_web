@@ -12,6 +12,11 @@ import AnalyticsOverview from './_components/AnalyticsOverview'
 
 const MENU_ITEMS = [
 	{
+		href: '/admin/grant-admin',
+		label: 'Cấp quyền admin',
+		icon: '🛡️',
+	},
+	{
 		href: '/admin/client-updates',
 		label: 'Cập nhật game',
 		icon: '📦',
@@ -60,7 +65,7 @@ const MENU_ITEMS = [
 
 export default function AdminPage() {
 	const router = useRouter()
-	const { isLoggedIn, mounted, isAdmin } = useAuth()
+	const { isLoggedIn, mounted, isAdmin, canGrantAdmin } = useAuth()
 	const [migrationOpen, setMigrationOpen] = useState(false)
 	const [migrationSecret, setMigrationSecret] = useState('')
 	const [isMigrating, setIsMigrating] = useState(false)
@@ -68,8 +73,8 @@ export default function AdminPage() {
 
 	useEffect(() => {
 		if (!mounted) return
-		if (!isLoggedIn || !isAdmin) router.replace('/')
-	}, [mounted, isLoggedIn, isAdmin, router])
+		if (!isLoggedIn || !isAdmin) router.replace(canGrantAdmin ? '/admin/grant-admin' : '/')
+	}, [mounted, isLoggedIn, isAdmin, canGrantAdmin, router])
 
 	const closeMigration = () => {
 		if (isMigrating) return

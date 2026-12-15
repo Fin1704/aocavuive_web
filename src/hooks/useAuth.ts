@@ -125,5 +125,6 @@ export const useAuth = () => {
 
 	const isAdmin = user?.roles?.some((r) => r.slug === 'admin') ?? false
 
-	return { user, isLoggedIn: mounted && !!user, logout, mounted, isAdmin }
+	const canGrantAdmin = isAdmin || !!user?.roles?.some((r) => r.slug === 'system_admin')
+	return { user, isLoggedIn: mounted && !!user, logout, mounted, isAdmin, canGrantAdmin }
 }
