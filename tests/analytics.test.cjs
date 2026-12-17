@@ -32,8 +32,8 @@ let countQueries = []
 let authState = { user: null, mounted: true, isLoggedIn: false }
 let currentPath = '/'
 const firestore = {
-	collection: (db, name) => ({ db, name }),
-	doc: (db, collectionName, id) => ({ db, collectionName, id }),
+	collection: (db, name, ...path) => ({ db, name, path }),
+	doc: (db, collectionName, ...path) => ({ db, collectionName, id: path.at(-1), path }),
 	serverTimestamp: () => 'SERVER_TIMESTAMP',
 	setDoc: async (reference, data, options) => {
 		writes.push({ reference, data, options })
@@ -150,6 +150,36 @@ test('the same account ID maps to the same document in a fresh browser runtime',
 	assert.equal(writes[1].reference.id, firstDocumentId)
 })
 
+test('daily history deduplicates the account on one day and retains both days across Vietnam midnight', async () => {
+	const RealDate = global.Date
+	let now = new RealDate('2026-12-03T16:59:59.000Z')
+	global.Date = class extends RealDate {
+		constructor(...args) { super(...(args.length ? args : [now])) }
+		static now() { return now.getTime() }
+	}
+	try {
+		storage.clear(); writes = []; failWrites = false
+		const { trackDailyActivity, getDailyActivity } = loadAnalytics()
+		await Promise.all([trackDailyActivity('history-account'), trackDailyActivity('history-account')])
+		now = new RealDate('2026-12-03T17:00:00.000Z')
+		await trackDailyActivity('history-account')
+		assert.equal(writes.length, 2)
+		assert.equal(writes[0].reference.id, writes[1].reference.id)
+		const writtenDays = writes.map(write => write.reference.path[0])
+		assert.equal(Number(writtenDays[1]) - Number(writtenDays[0]), 1)
+		countResolver = query => Number(writtenDays.includes(query.path[0]))
+		const days = await getDailyActivity()
+		assert.equal(days.length, 14)
+		assert.deepEqual(days.slice(-2), [
+			{ date: '2026-12-03', count: 1 },
+			{ date: '2026-12-04', count: 1 },
+		])
+	} finally {
+		global.Date = RealDate
+		countResolver = () => 0
+	}
+})
+
 test('three aggregation queries run concurrently and preserve DAU ≤ WAU ≤ MAU', async () => {
 	storage.clear(); countQueries = []; countConcurrency = { active: 0, max: 0 }
 	const { getAnalyticsMetrics, getVietnamAnalyticsWindow } = loadAnalytics()
@@ -211,12 +241,12 @@ test('the app entry point does not track an unauthenticated visitor', async () =
 		storage.set('access_token', 'test-token')
 		await act(async () => root.render(React.createElement(UserActivity)))
 		await act(async () => new Promise(resolve => setTimeout(resolve, 30)))
-		assert.equal(writes.length, 1)
+		assert.deepEqual(writes.map(write => write.reference.collectionName).sort(), ['analytics_days', 'analytics_users'])
 
 		currentPath = '/settings'
 		await act(async () => root.render(React.createElement(UserActivity)))
 		await act(async () => new Promise(resolve => setTimeout(resolve, 15)))
-		assert.equal(writes.length, 1)
+		assert.equal(writes.length, 2)
 	} finally {
 		await act(async () => root.unmount())
 		dom.window.close()

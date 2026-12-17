@@ -12,6 +12,8 @@ import {
 import { db } from '@/config/firebase'
 
 const ANALYTICS_COLLECTION = 'analytics_users'
+const DAILY_COLLECTION = 'analytics_days'
+export const DAILY_HISTORY_LENGTH = 14
 const LOCAL_MARKER_PREFIX = 'aocavuive:analytics:last-active:'
 const CACHE_TTL_MS = 5 * 60 * 1000
 const VIETNAM_TIME_ZONE = 'Asia/Ho_Chi_Minh'
@@ -39,6 +41,10 @@ interface AnalyticsWindow {
 
 const activeWrites = new Map<string, Promise<void>>()
 const completedUsers = new Map<string, string>()
+const dailyWrites = new Map<string, Promise<void>>()
+const completedDays = new Map<string, string>()
+let historyCache: { date: string; time: number; days: DailyActivity[] } | undefined
+let historyRequest: { date: string; promise: Promise<DailyActivity[]> } | undefined
 let metricsCache: Omit<AnalyticsMetricsResult, 'cached'> | null = null
 let metricsRequest: Promise<AnalyticsMetrics> | null = null
 
@@ -96,6 +102,68 @@ export function trackAnalyticsActivity(userId: string | null | undefined): Promi
 	})
 	activeWrites.set(stableUserId, task)
 	return task
+}
+
+function dayNumber(date: Date): string {
+	return String(Math.floor((date.getTime() + VIETNAM_OFFSET_MS) / DAY_MS))
+}
+
+export function trackDailyActivity(userId: string): Promise<void> {
+	const account = userId.trim()
+	if (!account) return Promise.resolve()
+	const day = dayNumber(new Date())
+	const key = `${day}:${account}`
+	if (completedDays.get(account) === day) return Promise.resolve()
+	const pending = dailyWrites.get(key)
+	if (pending) return pending
+	const task = writeDailyActivity(account, day).finally(() => dailyWrites.delete(key))
+	dailyWrites.set(key, task)
+	return task
+}
+
+async function writeDailyActivity(account: string, day: string): Promise<void> {
+	try {
+		const id = await getAnalyticsUserId(account)
+		const marker = `aocavuive:analytics:daily:${id}`
+		try {
+			if (localStorage.getItem(marker) === day) {
+				completedDays.set(account, day)
+				return
+			}
+		} catch { /* Use the in-memory guard when browser storage is unavailable. */ }
+		await setDoc(doc(db, DAILY_COLLECTION, day, 'accounts', id), { activeAt: serverTimestamp() })
+		completedDays.set(account, day)
+		try { localStorage.setItem(marker, day) } catch { /* The server write succeeded. */ }
+	} catch { /* Retry on a later activity signal. */ }
+}
+
+export interface DailyActivity {
+	date: string
+	count: number
+}
+
+export async function getDailyActivity(forceRefresh = false): Promise<DailyActivity[]> {
+	const now = new Date()
+	const date = getVietnamDateKey(now)
+	if (!forceRefresh && historyCache?.date === date && now.getTime() - historyCache.time < CACHE_TTL_MS) {
+		return historyCache.days
+	}
+	if (historyRequest?.date === date) return historyRequest.promise
+	const today = getVietnamAnalyticsWindow(now).todayStart.getTime()
+	const promise = Promise.all(Array.from({ length: DAILY_HISTORY_LENGTH }, async (_, index) => {
+		const start = new Date(today - (DAILY_HISTORY_LENGTH - 1 - index) * DAY_MS)
+		const accounts = collection(db, DAILY_COLLECTION, dayNumber(start), 'accounts')
+		const snapshot = await getCountFromServer(accounts)
+		return { date: getVietnamDateKey(start), count: snapshot.data().count }
+	}))
+	historyRequest = { date, promise }
+	try {
+		const days = await promise
+		if (historyRequest?.promise === promise) historyCache = { date, time: Date.now(), days }
+		return days
+	} finally {
+		if (historyRequest?.promise === promise) historyRequest = undefined
+	}
 }
 
 async function writeAnalyticsActivity(userId: string, dateKey: string): Promise<void> {

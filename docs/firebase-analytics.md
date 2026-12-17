@@ -16,6 +16,12 @@ The ID is lowercase SHA-256 of `aocavuive:analytics:v1:${AuthUser.id}`. The fron
 
 Activity tracking runs after `useAuth` restores an authenticated session or observes the login event, on visible authenticated application routes, and when an authenticated tab becomes visible. It is deduplicated in memory and with a localStorage marker scoped to the analytics ID and Vietnam date. The marker is written only after Firestore confirms the write. Failures are swallowed and do not affect the app.
 
+## Daily activity chart
+
+The admin chart counts unique signed-in web accounts per Vietnam calendar day over a 14-day window. Each account has one document at `analytics_days/{day}/accounts/{analyticsUserId}`, where `day` is the Unix day number at UTC+7. A repeat visit or another device writes to the same account document for that date. A visible signed-in tab checks once a minute to record activity after midnight.
+
+The chart starts at the first recorded day in the window. The latest-activity collection cannot reconstruct historical daily totals. Today is a partial count. Apply the new daily rules match alongside the existing latest-activity match before rolling out the frontend. The same limitations on client-side public writes apply to both collections.
+
 ## Rules and deployment
 
 `firestore-analytics.rules` is a match-block fragment. This repository has no `firestore.rules`, `firebase.json`, or `.firebaserc`, so the currently deployed rules and any broad wildcard grants cannot be inspected here. Merge the fragment into the existing rules source, preserve its other collection matches, and inspect all overlapping wildcard matches before deployment. Firestore `allow` statements are additive: a broad matching grant can override the restrictions in this block.

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 
 import { accountRequest } from '@/services/checkInService'
 import { useAuth } from '@/hooks/useAuth'
-import { trackAnalyticsActivity } from '@/services/analyticsService'
+import { trackAnalyticsActivity, trackDailyActivity } from '@/services/analyticsService'
 
 export default function UserActivity() {
 	const pathname = usePathname()
@@ -31,12 +31,19 @@ export default function UserActivity() {
 	useEffect(() => {
 		if (!mounted || !isLoggedIn || !user?.id || !pathname) return
 
+		const account = user.id
 		const trackIfVisible = () => {
-			if (document.visibilityState === 'visible') void trackAnalyticsActivity(user.id)
+			if (document.visibilityState !== 'visible') return
+			void trackAnalyticsActivity(account)
+			void trackDailyActivity(account)
 		}
 		trackIfVisible()
+		const timer = setInterval(trackIfVisible, 60_000)
 		document.addEventListener('visibilitychange', trackIfVisible)
-		return () => document.removeEventListener('visibilitychange', trackIfVisible)
+		return () => {
+			clearInterval(timer)
+			document.removeEventListener('visibilitychange', trackIfVisible)
+		}
 	}, [isLoggedIn, mounted, pathname, user?.id])
 
 	return null
