@@ -86,8 +86,18 @@ export default function ClientUpdatesPage() {
         <form className='mt-5 space-y-4' onSubmit={event => {
           event.preventDefault()
           if (!file || busy) return
-          if (file.size > data.max_upload_bytes) { setError(`Tệp vượt giới hạn ${bytes(data.max_upload_bytes)}.`); return }
           void perform(async signal => {
+            if (file.size > data.max_upload_bytes) {
+              const latest = await loadClientUpdates(platform, signal)
+              if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+              setData(latest)
+              if (file.size > latest.max_upload_bytes) {
+                throw new Error(`Tệp ${bytes(file.size)} vượt mức ${bytes(latest.max_upload_bytes)} do máy chủ Account thông báo. Chưa gửi tệp. Hãy kiểm tra giới hạn PHP trên máy chủ Account.`)
+              }
+              if (latest.current?.id !== data.current?.id) {
+                throw new Error('Bản đang phát hành đã thay đổi. Hãy kiểm tra lại trước khi tải lên.')
+              }
+            }
             setProgress(0)
             const result = await uploadClientUpdate(platform, file, title, data.current?.id || '', setProgress, signal)
             if (!signal.aborted) { setFile(null); setTitle(''); if (input.current) input.current.value = '' }
@@ -97,7 +107,7 @@ export default function ClientUpdatesPage() {
           <div><label htmlFor='release-title' className='mb-2 block text-sm'>Tên gợi nhớ (tùy chọn)</label><input id='release-title' maxLength={80} disabled={busy} value={title} onChange={e => setTitle(e.target.value)} placeholder='Ví dụ: Giao diện mùa đông'
             className='min-h-11 w-full rounded-lg border border-white/20 bg-white/5 px-3 focus:outline-cyan-400' /></div>
           <div><label htmlFor='release-file' className='mb-2 block text-sm'>Gói cập nhật ZIP</label><input ref={input} id='release-file' type='file' accept='.zip,application/zip' disabled={busy} onChange={e => setFile(e.target.files?.[0] || null)} className='min-h-11 w-full rounded-lg border border-white/20 p-2 file:mr-4 file:rounded file:border-0 file:bg-white/15 file:px-3 file:py-2 file:text-white' />
-            <p className='mt-2 text-xs text-white/50'>Tối đa {bytes(data.max_upload_bytes)}; hosting có thể đặt giới hạn thấp hơn. Không cần nhập số phiên bản cập nhật.</p></div>
+            <p className='mt-2 text-xs text-white/50'>Máy chủ Account cho phép tối đa {bytes(data.max_upload_bytes)}.{file && ` Tệp đã chọn ${bytes(file.size)}.`}</p></div>
           <button type='submit' disabled={busy || !file} className={`${button} border-cyan-400/50 bg-cyan-400/10 text-cyan-200`}><UploadCloud size={18} />{busy && progress !== null ? 'Đang phát hành…' : 'Tải lên và phát hành'}</button>
           {progress !== null && <div role='status' aria-live='polite'><progress className='w-full accent-cyan-400' value={progress} max={100} aria-label='Tiến độ tải lên' /><p className='text-sm text-white/65'>{progress < 100 ? `Đã tải ${progress}%` : 'Đang kiểm tra và phát hành…'}</p></div>}
         </form>
